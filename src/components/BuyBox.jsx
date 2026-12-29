@@ -9,12 +9,15 @@ export default function BuyBox({ product, onAdded }) {
   const [gift, setGift] = useState(false)
   const [added, setAdded] = useState(false)
   const add = useShop((s) => s.add)
+  // const box = getProduct('gift-box')
   const box = getProduct('gift-box')
+const giftVariant = box?.variants?.[0]
   const change = (n) => setQty(Math.max(1, Math.min(variant.stock, n)))
   const submit = () => {
     onAdded?.()
     add(variant.id, qty)
-    if (gift) add(box.variants[0].id)
+    // if (gift) add(box.variants[0].id)
+    if (gift && giftVariant?.stock > 0) add(giftVariant.id)
     setAdded(true); setTimeout(() => setAdded(false), 1800)
   }
   return (<>
@@ -24,7 +27,15 @@ export default function BuyBox({ product, onAdded }) {
       <button key={v.id} aria-pressed={v.id === variant.id} onClick={() => { setVariant(v); setQty(1) }}
         className={`min-h-11 rounded-full border px-5 transition ${v.id === variant.id ? 'border-espresso bg-rose' : 'border-rose hover:border-mauve'} ${v.stock ? '' : 'line-through opacity-50'}`}>{v.label}</button>))}</div>
     <p className="mt-4 text-sm">{!variant.stock ? 'Out of stock' : variant.stock <= 3 ? `Only ${variant.stock} left` : 'In stock'}</p>
-    {product.slug !== 'gift-box' && <label className="mt-3 flex min-h-11 items-center gap-3"><input type="checkbox" checked={gift} onChange={(e) => setGift(e.target.checked)} className="size-5 accent-mauve" />Add a gift box ({money(box.variants[0].price)})</label>}
+    {
+    // product.slug !== 'gift-box'
+    product.slug !== 'gift-box' && giftVariant?.stock > 0 
+    && <label className="mt-3 flex min-h-11 items-center gap-3"><input type="checkbox" checked={gift} onChange={(e) => setGift(e.target.checked)} className="size-5 accent-mauve" />Add a gift box
+     ({
+    //  money(box.variants[0].price)
+    //  })
+     money(giftVariant.price)})
+     </label>}
     <div className="mt-3 flex gap-3">
       <div className="flex items-center rounded-full border border-rose">
         <button onClick={() => change(qty - 1)} aria-label="Less" className="size-11">−</button><span aria-live="polite" className="w-6 text-center">{qty}</span>

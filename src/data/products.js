@@ -12,4 +12,12 @@ export const products = [
   make('signet', 'Oval signet ring', 'Rings', 1900000, [['Size 7', 5]], 'A smooth oval face with a soft shine.'),
   make('tennis-bracelet', 'Crystal line bracelet', 'Bracelets', 2900000, [['17 cm', 3]], 'A continuous line of clear stones.', { best: true }),
   make('silk-scrunchie', 'Satin scrunchie trio', 'Accessories', 800000, [['Blush mix', 12]], 'Three satin hair ties.', { isNew: true }),
+  make(
+  'gift-box',
+  'Luxury gift box',
+  'Accessories',
+  500000,
+  [['Standard', 50]],
+  'A beautiful gift box for your jewellery.'
+),
 ]
