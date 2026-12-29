@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* All design tokens live here */
+@theme {
+  --color-ivory: #FFF9F6;
+  --color-blush: #F8EDF0;
+  --color-rose: #E8C9D1;
+  --color-mauve: #9B6B75;
+  --color-mauve-ink: #7F535D;
+  --color-espresso: #302329;
+  --color-gold: #C5A46D;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-accent: "Italiana", Georgia, serif;
+  --radius-soft: 0.25rem;
+}
+body { background: var(--color-ivory); color: var(--color-espresso); font-family: var(--font-body); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.1; }
+:focus-visible { outline: 2px solid var(--color-mauve); outline-offset: 2px; }
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center rounded-soft bg-espresso px-6 text-ivory transition hover:bg-mauve-ink disabled:opacity-40; }
+  .field { @apply min-h-11 rounded-soft border border-rose bg-ivory px-3; }
+  .grid-products { @apply grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4; }
+}
+dialog::backdrop { background: rgb(48 35 41 / .4); }
+
+/* Motion and atmosphere */
+.stage { background: radial-gradient(circle at 35% 25%, #fff, var(--color-blush) 40%, var(--color-rose)); }
+.aurora { position: absolute; inset: -30%; filter: blur(60px); animation: drift 14s ease-in-out infinite alternate;
+  background: radial-gradient(circle at 25% 35%, var(--color-rose), transparent 35%), radial-gradient(circle at 75% 30%, #f6dfc4, transparent 30%), radial-gradient(circle at 60% 75%, var(--color-mauve), transparent 28%); }
+.shine::after { content: ""; position: absolute; inset: 0; transform: translateX(-120%); transition: transform .9s; background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .65), transparent 65%); }
+.group:hover .shine::after, .group:hover.shine::after { transform: translateX(120%); }
+.float { animation: float 6s ease-in-out infinite; }
+.orbit { animation: spin 40s linear infinite; }
+.marquee { animation: marquee 30s linear infinite; }
+.twinkle { transform-box: fill-box; transform-origin: center; animation: twinkle 3s ease-in-out infinite; }
+.btn { border-radius: 99px; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(48 35 41 / .25); }
+dialog[open] { animation: slide-in .5s cubic-bezier(.22,1,.36,1); }
+@keyframes drift { to { transform: translate(8%, -6%) rotate(18deg) scale(1.1); } }
+@keyframes float { 50% { transform: translateY(-14px) rotate(3deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes twinkle { 50% { transform: scale(.3); opacity: .2; } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(60px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Bubbles */
+.rise { position: absolute; top: 100%; animation: rise linear infinite; }
+.bubble { display: block; border-radius: 99px; border: 1px solid rgb(197 164 109 / .6); background: radial-gradient(circle at 30% 30%, #fff, rgb(232 201 209 / .35) 60%, transparent); }
+@keyframes rise { 25% { margin-left: 30px; } 75% { margin-left: -30px; } to { transform: translateY(-115vh) rotate(40deg); } }
