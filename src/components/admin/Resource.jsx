@@ -28,7 +28,7 @@ function Drawer({ config, row, lookups, onClose, onDone, notify }) {
     const form = new FormData(e.currentTarget)
     const values = Object.fromEntries(config.fields.map((f) => [f.name, read(f, form.get(f.name) ?? '')]))
     act(async () => {
-      const product = await save(config.table, config.prepare?.(values, row) ?? values, row.id)
+      await save(config.table, config.prepare?.(values, row) ?? values, row.id)
     }, 'Saved')
   }
   return (
