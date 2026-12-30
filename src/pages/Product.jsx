@@ -18,7 +18,7 @@ const Row = ({ title, items }) => (
 )
 
 function Details({ product }) {
-  const info = details[product.category]
+  const info = details[product.category] ?? details.Accessories
   const saved = useShop((s) => s.wishlist.includes(product.slug))
   const toggle = useShop((s) => s.toggleWish)
   const [shared, setShared] = useState('Share')

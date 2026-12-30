@@ -5,6 +5,8 @@ import { motion, MotionConfig } from 'motion/react'
 import { Curtain, ScrollProgress } from '../components/motion'
 import Ambient from '../components/Ambient'
 import BackToTop from '../components/BackToTop'
+import UserMenu from '../components/UserMenu'
+import { getVariant } from '../services/catalog'
 import Logo from '../components/Logo'
 import CartDrawer from '../components/CartDrawer'
 import { useShop } from '../features/cart/store'
@@ -13,7 +15,7 @@ import { siteConfig } from '../config/siteConfig'
 
 export default function StoreLayout() {
   const { pathname } = useLocation()
-  const count = useShop((s) => Object.values(s.items).reduce((a, b) => a + b, 0))
+  const count = useShop((s) => Object.entries(s.items).reduce((a, [id, n]) => a + (getVariant(id) ? n : 0), 0))
   const open = useShop((s) => s.setCartOpen)
   useEffect(() => { document.title = siteConfig.storeName }, [pathname])
   return (
@@ -23,7 +25,7 @@ export default function StoreLayout() {
       <header className="sticky top-0 z-30 border-b border-gold/50 bg-ivory/80 backdrop-blur-md">
         <div className="wrap flex h-16 items-center justify-between">
           <Link to="/"><Logo /></Link>
-          <nav className="flex items-center gap-3 text-sm sm:gap-6 sm:text-base"><Link to="/shop">Shop</Link><Link to="/wishlist">Saved</Link>
+          <nav className="flex items-center gap-3 text-sm sm:gap-6 sm:text-base"><Link to="/shop">Shop</Link><Link to="/wishlist">Saved</Link><UserMenu />
             <button onClick={() => open(true)} aria-label={`Open bag, ${count} items`} className="flex min-h-11 items-center gap-1"><ShoppingBag size={20} />{count}</button></nav>
         </div>
       </header>

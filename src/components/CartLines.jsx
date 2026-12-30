@@ -1,10 +1,11 @@
+import { Link } from 'react-router'
 import { useShop } from '../features/cart/store'
 import { getVariant } from '../services/catalog'
 import { money } from '../utils/money'
 import { siteConfig } from '../config/siteConfig'
 
 export default function CartLines() {
-  const { items, setQty } = useShop()
+  const { items, setQty, setCartOpen } = useShop()
   const lines = Object.entries(items).map(([id, qty]) => ({ id, qty, ...getVariant(id) })).filter((l) => l.variant)
   if (!lines.length) return <p className="mt-8">Your bag is empty. Add a piece from the shop.</p>
   const subtotal = lines.reduce((sum, l) => sum + l.qty * l.variant.price, 0)
@@ -20,6 +21,6 @@ export default function CartLines() {
     ))}
     <p className="mt-6 flex justify-between text-lg"><span>Subtotal</span><strong>{money(subtotal)}</strong></p>
     <p className="mt-2 text-sm">{left > 0 ? `Add ${money(left)} for free delivery.` : 'You qualify for free delivery.'}</p>
-    <button className="btn mt-4 w-full" disabled>Checkout opens in a later phase</button>
+    <Link to="/checkout" onClick={() => setCartOpen(false)} className="btn mt-4 w-full">Checkout</Link>
   </>)
 }

@@ -6,6 +6,7 @@ import Product from '../pages/Product'
 import { Bag, Wishlist } from '../pages/Saved'
 import AuthPage from '../pages/Auth'
 import Account from '../pages/Account'
+import Checkout from '../pages/Checkout'
 import Info from '../pages/Info'
 import { pages } from '../data/pages'
 
@@ -16,6 +17,8 @@ export const router = createBrowserRouter([{ element: <StoreLayout />, children:
   { path: '/account', element: <Account /> },
   ...[['login', 'login'], ['register', 'register'], ['forgot-password', 'forgot'], ['reset-password', 'reset']]
     .map(([path, mode]) => ({ path: `/${path}`, element: <AuthPage key={mode} mode={mode} /> })),
+  { path: '/checkout', element: <Checkout /> },
+  { path: '/admin', lazy: async () => ({ Component: (await import('../pages/Admin')).default }) },
   { path: '/cart', element: <Bag /> },
   { path: '/wishlist', element: <Wishlist /> },
   ...Object.keys(pages).map((slug) => ({ path: `/${slug}`, element: <Info slug={slug} /> })),

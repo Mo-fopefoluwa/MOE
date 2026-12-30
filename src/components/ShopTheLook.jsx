@@ -11,6 +11,7 @@ const spots = [['pearl-drops', 'Ear'], ['ribbon-pendant', 'Neck'], ['tennis-brac
 export default function ShopTheLook() {
   const [slug, setSlug] = useState(spots[0][0])
   const product = getProduct(slug)
+  if (!product) return null
   return (
     <section className="wrap mt-24 grid items-center gap-10 md:grid-cols-2">
       <div className="stage relative aspect-[4/5] overflow-hidden rounded-t-full">
