@@ -51,18 +51,28 @@ function Drawer({ config, row, lookups, onClose, onDone, notify }) {
             : f.type === 'select' ? <select name={f.name} required={f.required} defaultValue={row[f.name] ?? ''} className="field"><option value="">Choose</option>{f.options(lookups).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
             : <input name={f.name} required={f.required} type={f.type === 'money' || f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} min="0" step={f.type === 'money' ? '0.01' : '1'} defaultValue={initial(f, row[f.name])} className="field" />}
         </label>)}
-        {config.table === 'products' && <div className="grid gap-2">
-          <label className="grid gap-1">Product photos
-            <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => setImageFiles((current) => [...current, ...Array.from(e.target.files ?? [])])} className="field" />
+        {config.table === 'products' && <section className="grid gap-3">
+          <div className="flex items-end justify-between gap-3">
+            <div><h3 className="text-sm font-medium">Product photos</h3><p className="mt-1 text-xs text-mauve-ink">Add clear, well-lit photos of your piece.</p></div>
+            {imageFiles.length > 0 && <span className="shrink-0 rounded-full bg-blush px-3 py-1 text-xs">{imageFiles.length} selected</span>}
+          </div>
+          <label className="group relative flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-rose bg-blush/40 px-5 py-6 text-center transition hover:border-mauve hover:bg-blush">
+            <span className="flex size-11 items-center justify-center rounded-full bg-ivory text-mauve-ink shadow-sm transition group-hover:scale-105">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="size-5" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16.5v2A1.5 1.5 0 005.5 20h13a1.5 1.5 0 001.5-1.5v-2" /></svg>
+            </span>
+            <span className="text-sm font-medium">Choose product photos</span>
+            <span className="text-xs text-mauve-ink">JPG, PNG or WEBP · Select multiple images</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => { setImageFiles((current) => [...current, ...Array.from(e.target.files ?? [])]); e.target.value = '' }} className="sr-only" />
           </label>
           {imageFiles.length > 0 && <div className="grid grid-cols-3 gap-3">
-            {imageFiles.map((file, index) => <div key={imagePreviews[index] ?? file.name + index} className="text-sm">
-              {imagePreviews[index] && <img src={imagePreviews[index]} alt={file.name} className="aspect-square w-full rounded-lg object-cover" />}
-              <button type="button" className="mt-1 underline" onClick={() => setImageFiles((current) => current.filter((_, i) => i !== index))}>Remove</button>
+            {imageFiles.map((file, index) => <div key={imagePreviews[index] ?? file.name + index} className="group relative overflow-hidden rounded-xl border border-rose bg-ivory">
+              {imagePreviews[index] && <img src={imagePreviews[index]} alt={file.name} className="aspect-square w-full object-cover" />}
+              <button type="button" aria-label={`Remove ${file.name}`} className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-espresso/80 text-white shadow transition hover:bg-espresso" onClick={() => setImageFiles((current) => current.filter((_, i) => i !== index))}>×</button>
+              <p className="truncate px-2 py-2 text-[11px] text-mauve-ink">{file.name}</p>
             </div>)}
           </div>}
-          <p className="text-xs text-mauve-ink">Photos upload after the product is saved.</p>
-        </div>}
+          <p className="text-xs text-mauve-ink">Photos upload securely after you save the product.</p>
+        </section>}
         <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
       </form>}
       {config.extra && row.id && <config.extra row={row} notify={notify} />}
