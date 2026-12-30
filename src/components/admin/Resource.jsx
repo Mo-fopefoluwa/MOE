@@ -23,7 +23,7 @@ function Drawer({ config, row, lookups, onClose, onDone, notify }) {
     if (!ref.current.open) ref.current.showModal()
     config.detail?.(currentRow).then(setDetail).catch((e) => notify(e.message))
   }, [])
-  const act = async (task, done) => { setBusy(true); try { await task(); onDone(done) } catch (e) { setDetail([e.message]) } setBusy(false) }
+  const act = async (task, done) => { setBusy(true); try { const result = await task(); if (result !== false) onDone(done) } catch (e) { setDetail([e.message]) } finally { setBusy(false) } }
   const submit = (e) => {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
@@ -34,7 +34,7 @@ function Drawer({ config, row, lookups, onClose, onDone, notify }) {
         setCurrentRow(saved)
         setDetail(['Product saved. You can now add product photos and variants below.'])
         notify('Product saved. Add its photos and variants below.')
-        return
+        return false
       }
     }, 'Saved')
   }
