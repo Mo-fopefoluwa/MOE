@@ -1,0 +1,40 @@
+import { useState } from 'react'
+import { Link, Navigate } from 'react-router'
+import { supabase } from '../services/supabase'
+import { useAuth } from '../features/auth/AuthProvider'
+
+const modes = {
+  login: { title: 'Log in', fields: ['email', 'password'], run: ({ email, password }) => supabase.auth.signInWithPassword({ email, password }) },
+  register: { title: 'Create account', fields: ['full_name', 'email', 'password'], done: 'Check your email to confirm your account.',
+    run: ({ email, password, full_name }) => supabase.auth.signUp({ email, password, options: { data: { full_name }, emailRedirectTo: `${location.origin}/account` } }) },
+  forgot: { title: 'Reset password', fields: ['email'], done: 'If that email has an account, a reset link is on its way.',
+    run: ({ email }) => supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/reset-password` }) },
+  reset: { title: 'Choose a new password', fields: ['password'], done: 'Your password has been changed.', run: ({ password }) => supabase.auth.updateUser({ password }) },
+}
+const labels = { full_name: 'Full name', email: 'Email', password: 'Password' }
+
+export default function AuthPage({ mode }) {
+  const { user } = useAuth()
+  const { title, fields, run, done } = modes[mode]
+  const [status, setStatus] = useState({ busy: false, message: '' })
+  if (user && (mode === 'login' || mode === 'register')) return <Navigate to="/account" replace />
+  const submit = async (e) => {
+    e.preventDefault()
+    if (!supabase) return setStatus({ message: 'Accounts are not set up yet. Add your Supabase keys.' })
+    setStatus({ busy: true, message: '' })
+    const { error } = await run(Object.fromEntries(new FormData(e.currentTarget)))
+    setStatus({ busy: false, message: error ? error.message : done ?? '' })
+  }
+  return (
+    <div className="wrap mt-10 max-w-md">
+      <h1 className="text-5xl">{title}</h1>
+      <form onSubmit={submit} className="mt-6 grid gap-4">
+        {fields.map((f) => <label key={f} className="grid gap-1">{labels[f]}
+          <input name={f} required type={f === 'full_name' ? 'text' : f} minLength={f === 'password' && mode !== 'login' ? 8 : undefined} className="field" /></label>)}
+        <button className="btn" disabled={status.busy}>{status.busy ? 'Please wait…' : title}</button>
+      </form>
+      <p role="status" className="mt-4">{status.message}</p>
+      <nav className="mt-4 flex gap-4 underline"><Link to="/login">Log in</Link><Link to="/register">Register</Link><Link to="/forgot-password">Forgot password</Link></nav>
+    </div>
+  )
+}

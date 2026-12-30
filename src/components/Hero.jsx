@@ -16,13 +16,15 @@ export default function Hero() {
       <div aria-hidden="true" className="aurora -z-10" /><Ambient className="absolute" />
       <div className="wrap grid min-h-[80svh] items-center gap-8 py-16 md:grid-cols-2">
         <div>
-          <RevealText as="h1" text={siteConfig.tagline} accent={2} className="text-6xl md:text-8xl" />
+          <RevealText as="h1" 
+          text={siteConfig.tagline} 
+          accent={2} className="text-5xl md:text-7xl" />
           <FadeUp delay={0.5}><p className="mt-6 max-w-md text-lg">{siteConfig.description}</p>
             <div className="mt-8 flex flex-wrap gap-3"><Link to="/shop" className="btn">Shop all pieces</Link>
               <Link to="/shop?category=Earrings" className="inline-flex min-h-11 items-center px-3 underline decoration-gold underline-offset-8">See earrings</Link></div></FadeUp>
         </div>
         <div className="relative mx-auto aspect-square w-full max-w-md">
-          <div aria-hidden="true" className="orbit absolute inset-0 rounded-full border border-dashed border-gold" />
+          <div aria-hidden="true" className="orbit absolute inset-0 rounded-full border border-dashed border-mauve" />
           <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.4, delay: 0.4 }}
             className="stage absolute inset-[12%] overflow-hidden rounded-t-full shadow-2xl"><Jewel slug="ribbon-pendant" className="float size-full p-6" /></motion.div>
           <motion.div style={{ y: up }} className="absolute -left-2 bottom-2 w-2/5"><Jewel slug="luna-hoops" className="float drop-shadow-xl" /></motion.div>

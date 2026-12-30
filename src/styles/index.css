@@ -10,12 +10,18 @@
   --color-espresso: #302329;
   --color-gold: #C5A46D;
   --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-display2: "Special Elite", system-ui;
+  --font-display3: "Almendra", serif;
+  --font-display4: "Tagesschrift", system-ui;
+  --font-display5: "Kavoon", serif;
+  --font-display6:  "Margarine", sans-serif;
+  --font-display7:  "Ribeye", serif;
   --font-body: "DM Sans", system-ui, sans-serif;
   --font-accent: "Italiana", Georgia, serif;
   --radius-soft: 0.25rem;
 }
 body { background: var(--color-ivory); color: var(--color-espresso); font-family: var(--font-body); }
-h1, h2, h3 { font-family: var(--font-display); line-height: 1.1; }
+h1, h2, h3 { font-family: var(--font-display6); line-height: 1.1; }
 :focus-visible { outline: 2px solid var(--color-mauve); outline-offset: 2px; }
 
 @layer components {

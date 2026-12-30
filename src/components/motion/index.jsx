@@ -13,7 +13,7 @@ export function RevealText({ text, as = 'h2', className = '', accent = 0 }) {
   return (
     <Tag aria-label={text} className={className} initial="hide" whileInView="show" viewport={{ once: true }} transition={{ staggerChildren: m.stagger }}>
       {words.map((w, i) => (
-        <span key={i} aria-hidden="true" className="mr-[0.22em] inline-block overflow-hidden pb-[0.1em] align-bottom">
+        <span key={i} aria-hidden="true" className="mr-[0.22em] inline-block  pb-[0.2em] align-bottom">
           <motion.span className={`inline-block ${i >= words.length - accent ? 'italic text-mauve' : ''}`}
             variants={{ hide: { y: '115%', rotate: 6 }, show: { y: 0, rotate: 0, transition: { duration: m.duration, ease: m.ease } } }}>{w}</motion.span>
         </span>))}
