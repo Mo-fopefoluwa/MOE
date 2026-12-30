@@ -18,9 +18,10 @@ export const router = createBrowserRouter([{ element: <StoreLayout />, children:
   ...[['login', 'login'], ['register', 'register'], ['forgot-password', 'forgot'], ['reset-password', 'reset']]
     .map(([path, mode]) => ({ path: `/${path}`, element: <AuthPage key={mode} mode={mode} /> })),
   { path: '/checkout', element: <Checkout /> },
-  { path: '/admin', lazy: async () => ({ Component: (await import('../pages/Admin')).default }) },
   { path: '/cart', element: <Bag /> },
   { path: '/wishlist', element: <Wishlist /> },
   ...Object.keys(pages).map((slug) => ({ path: `/${slug}`, element: <Info slug={slug} /> })),
   { path: '*', element: <p className="wrap mt-10">Page not found.</p> },
-] }])
+] },
+  { path: '/admin/*', lazy: async () => ({ Component: (await import('../pages/admin/routes')).default }) },
+])
