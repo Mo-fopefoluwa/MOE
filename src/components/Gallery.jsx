@@ -5,8 +5,8 @@ import ProductImage from './ProductImage'
 const views = [['Full view', ''], ['Close up', 'scale-150'], ['Tilted', '-rotate-12 scale-110']]
 
 // Add `images: ['/a.jpg', '/b.jpg']` to a product to use real photos.
-export default function Gallery({ product }) {
-  const photos = product.images
+export default function Gallery({ product, variant }) {
+  const photos = variant?.images?.length ? variant.images : product.images
   const [index, setIndex] = useState(0)
   const [zoom, setZoom] = useState(false)
   const frame = (i) => <div className="overflow-hidden"><ProductImage product={photos ? { ...product, image: photos[i] } : product} className={photos ? '' : views[i][1]} /></div>
