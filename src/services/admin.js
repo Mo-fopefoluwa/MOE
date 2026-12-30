@@ -17,15 +17,26 @@ export async function remove(table, id) {
 }
 
 export async function addPhoto(product, file, variantId = null) {
-  const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg'
+  if (!supabase) throw new Error('Supabase is not configured. Check the VITE_SUPABASE_URL and publishable key.')
+  if (!product?.id) throw new Error('Save the product before uploading photos.')
+  if (!file) throw new Error('Choose an image first.')
+  const allowed = ['image/jpeg', 'image/png', 'image/webp']
+  if (!allowed.includes(file.type)) throw new Error('Use a JPG, PNG or WEBP image.')
+  if (file.size > 5 * 1024 * 1024) throw new Error('Each image must be 5 MB or smaller.')
+  const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg'
   const path = `${product.id}/${crypto.randomUUID()}.${extension}`
-  check(await supabase.storage.from('products').upload(path, file))
+  const uploaded = check(await supabase.storage.from('products').upload(path, file, {
+    contentType: file.type, cacheControl: '3600', upsert: false,
+  }))
+  if (!uploaded?.path) throw new Error('Supabase did not confirm the image upload.')
   try {
-    await save('product_images', { product_id: product.id, variant_id: variantId, path, alt: variantId ? `${product.name} - variant` : product.name, position: Date.now() })
+    await save('product_images', { product_id: product.id, variant_id: variantId, path: uploaded.path, alt: variantId ? `${product.name} - variant` : product.name, position: Date.now() })
   } catch (error) {
-    await supabase.storage.from('products').remove([path])
-    throw error
+    const cleanup = await supabase.storage.from('products').remove([uploaded.path])
+    if (cleanup.error) console.error('Could not clean up failed product image upload:', cleanup.error)
+    throw new Error(`Image uploaded, but its product record could not be saved: ${error.message}`)
   }
+  return uploaded.path
 }
 
 export const removeFiles = async (paths) => paths.length && check(await supabase.storage.from('products').remove(paths))
