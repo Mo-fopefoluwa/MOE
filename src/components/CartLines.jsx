@@ -3,6 +3,7 @@ import { useShop } from '../features/cart/store'
 import { getVariant } from '../services/catalog'
 import { money } from '../utils/money'
 import { siteConfig } from '../config/siteConfig'
+import ProductImage from './ProductImage'
 
 export default function CartLines() {
   const { items, setQty, setCartOpen } = useShop()
@@ -14,10 +15,15 @@ export default function CartLines() {
   return (<>
     {lines.map((l) => (
       <div key={l.id} className="mt-5 flex min-w-0 flex-col gap-3 border-b border-rose pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-3 sm:flex-1">
+          <div className="w-20 shrink-0 overflow-hidden rounded-soft bg-blush sm:w-24">
+            <ProductImage product={{ ...l.product, image: l.variant.images?.[0] || l.product.images?.[0] || l.product.image }} />
+          </div>
+          <div className="min-w-0">
           <p className="break-words font-medium">{l.product.name}</p>
           <p className="text-sm">{l.variant.label}, {money(l.variant.price)}</p>
           <button onClick={() => setQty(l.id, 0)} className="mt-1 min-h-8 text-sm text-mauve-ink underline">Remove</button>
+          </div>
         </div>
         <div className="flex w-fit shrink-0 items-center rounded-full border border-rose" aria-label={`Quantity controls for ${l.product.name}`}>
           <button type="button" onClick={() => setQty(l.id, l.qty - 1)} disabled={l.qty <= 1}
