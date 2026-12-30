@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { addPhoto, list, remove, save } from '../../services/admin'
 import Photos from './Photos'
+import VariantManager from './VariantManager'
 
 const read = (field, raw) => {
   if (field.type === 'check') return !!raw
@@ -76,7 +77,7 @@ function Drawer({ config, row, lookups, onClose, onDone, notify }) {
         </section>}
         <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
       </form>}
-      {config.table === 'products' && row.id && <Photos row={row} notify={notify} />}
+      {config.table === 'products' && row.id && <><Photos row={row} notify={notify} /><VariantManager row={row} notify={notify} /></>}
       {config.extra && row.id && <config.extra row={row} notify={notify} />}
       {config.remove && row.id && <button disabled={busy} onClick={() => confirm ? act(async () => { await (config.remove === true ? remove(config.table, row.id) : config.remove(row)) }, 'Deleted') : setConfirm(true)} className="mt-8 min-h-11 text-red-800 underline">{confirm ? 'Tap again to permanently delete' : 'Delete'}</button>}
     </dialog>
