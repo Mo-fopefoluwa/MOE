@@ -28,7 +28,7 @@ export default function Photos({ row, notify }) {
             {i === 0 && <span className="absolute bottom-2 left-2 rounded-full bg-ivory/95 px-2.5 py-1 text-[11px] font-medium text-espresso shadow-sm">Main photo</span>}
           </div>
           <div className="flex items-center justify-between gap-2 px-2.5 py-2 text-xs">
-            {i !== 0 ? <button type="button" disabled={busy} className="underline underline-offset-2" onClick={() => run(() => save('product_images', { position: Date.now() }, p.id))}>Make main</button> : <span className="text-mauve-ink">Primary</span>}
+            {i !== 0 ? <button type="button" disabled={busy} className="underline underline-offset-2" onClick={() => run(() => save('product_images', { position: Math.max(0, ...photos.map((photo) => photo.position ?? 0)) + 1 }, p.id), 'Main photo updated.')}>Make main</button> : <span className="text-mauve-ink">Primary</span>}
             <button type="button" disabled={busy} className="text-mauve-ink underline underline-offset-2" onClick={() => window.confirm('Delete this photo?') && run(async () => { await remove('product_images', p.id); await removeFiles([p.path]) })}>Remove</button>
           </div>
         </div>)}
