@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { list, remove, save } from '../../services/admin'
+import { addPhoto, list, remove, save } from '../../services/admin'
 
 const read = (field, raw) => {
   if (field.type === 'check') return !!raw
@@ -16,13 +16,28 @@ function Drawer({ config, row, lookups, onClose, onDone, notify }) {
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [detail, setDetail] = useState(null)
-  useEffect(() => { if (!ref.current.open) ref.current.showModal(); config.detail?.(row).then(setDetail).catch((e) => notify(e.message)) }, [])
+  const [imageFiles, setImageFiles] = useState([])
+  const [imagePreviews, setImagePreviews] = useState([])
+  useEffect(() => {
+    if (!ref.current.open) ref.current.showModal()
+    config.detail?.(row).then(setDetail).catch((e) => notify(e.message))
+  }, [])
+  useEffect(() => {
+    const urls = imageFiles.map((file) => URL.createObjectURL(file))
+    setImagePreviews(urls)
+    return () => urls.forEach((url) => URL.revokeObjectURL(url))
+  }, [imageFiles])
   const act = async (task, done) => { setBusy(true); try { await task(); onDone(done) } catch (e) { setDetail([e.message]) } setBusy(false) }
   const submit = (e) => {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
     const values = Object.fromEntries(config.fields.map((f) => [f.name, read(f, form.get(f.name) ?? '')]))
-    act(() => save(config.table, config.prepare?.(values, row) ?? values, row.id), 'Saved')
+    act(async () => {
+      const product = await save(config.table, config.prepare?.(values, row) ?? values, row.id)
+      if (config.table === 'products' && imageFiles.length) {
+        for (const file of imageFiles) await addPhoto(product, file)
+      }
+    }, 'Saved')
   }
   return (
     <dialog ref={ref} onClose={onClose} className="ml-auto mr-0 h-dvh max-h-dvh w-full max-w-lg overflow-y-auto bg-ivory p-6 text-espresso">
@@ -36,6 +51,18 @@ function Drawer({ config, row, lookups, onClose, onDone, notify }) {
             : f.type === 'select' ? <select name={f.name} required={f.required} defaultValue={row[f.name] ?? ''} className="field"><option value="">Choose</option>{f.options(lookups).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
             : <input name={f.name} required={f.required} type={f.type === 'money' || f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} min="0" step={f.type === 'money' ? '0.01' : '1'} defaultValue={initial(f, row[f.name])} className="field" />}
         </label>)}
+        {config.table === 'products' && <div className="grid gap-2">
+          <label className="grid gap-1">Product photos
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => setImageFiles((current) => [...current, ...Array.from(e.target.files ?? [])])} className="field" />
+          </label>
+          {imageFiles.length > 0 && <div className="grid grid-cols-3 gap-3">
+            {imageFiles.map((file, index) => <div key={imagePreviews[index] ?? file.name + index} className="text-sm">
+              {imagePreviews[index] && <img src={imagePreviews[index]} alt={file.name} className="aspect-square w-full rounded-lg object-cover" />}
+              <button type="button" className="mt-1 underline" onClick={() => setImageFiles((current) => current.filter((_, i) => i !== index))}>Remove</button>
+            </div>)}
+          </div>}
+          <p className="text-xs text-mauve-ink">Photos upload after the product is saved.</p>
+        </div>}
         <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
       </form>}
       {config.extra && row.id && <config.extra row={row} notify={notify} />}
