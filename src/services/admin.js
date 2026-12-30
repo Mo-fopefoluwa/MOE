@@ -30,7 +30,9 @@ export async function addPhoto(product, file, variantId = null) {
   }))
   if (!uploaded?.path) throw new Error('Supabase did not confirm the image upload.')
   try {
-    await save('product_images', { product_id: product.id, variant_id: variantId, path: uploaded.path, alt: variantId ? `${product.name} - variant` : product.name, position: Date.now() })
+    const existingPhotos = check(await supabase.from('product_images').select('position').eq('product_id', product.id).order('position', { ascending: false }).limit(1))
+    const position = (existingPhotos?.[0]?.position ?? -1) + 1
+    await save('product_images', { product_id: product.id, variant_id: variantId, path: uploaded.path, alt: variantId ? `${product.name} - variant` : product.name, position })
   } catch (error) {
     const cleanup = await supabase.storage.from('products').remove([uploaded.path])
     if (cleanup.error) console.error('Could not clean up failed product image upload:', cleanup.error)
