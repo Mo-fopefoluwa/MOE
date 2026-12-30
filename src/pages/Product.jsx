@@ -19,6 +19,7 @@ const Row = ({ title, items }) => (
 
 function Details({ product }) {
   const info = details[product.category] ?? details.Accessories
+  const [selectedVariant, setSelectedVariant] = useState(() => product.variants.find((v) => v.stock) ?? product.variants[0])
   const saved = useShop((s) => s.wishlist.includes(product.slug))
   const toggle = useShop((s) => s.toggleWish)
   const [shared, setShared] = useState('Share')
@@ -43,12 +44,12 @@ function Details({ product }) {
     <div className="wrap mt-6">
       <nav aria-label="Breadcrumb" className="mb-6 text-sm text-mauve-ink"><Link to="/">Home</Link> / <Link to="/shop">Shop</Link> / <Link to={`/shop?category=${product.category}`}>{product.category}</Link></nav>
       <div className="grid gap-10 md:grid-cols-2">
-        <Gallery product={product} />
+        <Gallery product={product} variant={selectedVariant} />
         <div>
           <p className="flex gap-2 text-sm">{[product.category, product.isNew && 'New in'].filter(Boolean).map((t) => <span key={t} className="rounded-full bg-blush px-3 py-1">{t}</span>)}</p>
           <RevealText as="h1" text={product.name} accent={1} className="mt-3 text-5xl md:text-6xl" />
           <p className="mt-4">{product.description}</p>
-          <BuyBox product={product} />
+          <BuyBox product={product} variant={selectedVariant} onVariantChange={setSelectedVariant} />
           <div className="mt-4 flex gap-6 text-sm">
             <button onClick={() => toggle(product.slug)} aria-pressed={saved} className="flex min-h-11 items-center gap-2"><Heart size={18} className={saved ? 'fill-mauve text-mauve' : ''} />{saved ? 'Saved' : 'Save'}</button>
             <button onClick={share} className="flex min-h-11 items-center gap-2"><Share2 size={18} />{shared}</button></div>
