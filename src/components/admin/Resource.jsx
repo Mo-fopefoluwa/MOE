@@ -18,9 +18,10 @@ function Drawer({ config, row, lookups, onClose, onDone, notify }) {
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [detail, setDetail] = useState(null)
+  const [currentRow, setCurrentRow] = useState(row)
   useEffect(() => {
     if (!ref.current.open) ref.current.showModal()
-    config.detail?.(row).then(setDetail).catch((e) => notify(e.message))
+    config.detail?.(currentRow).then(setDetail).catch((e) => notify(e.message))
   }, [])
   const act = async (task, done) => { setBusy(true); try { await task(); onDone(done) } catch (e) { setDetail([e.message]) } setBusy(false) }
   const submit = (e) => {
@@ -28,26 +29,33 @@ function Drawer({ config, row, lookups, onClose, onDone, notify }) {
     const form = new FormData(e.currentTarget)
     const values = Object.fromEntries(config.fields.map((f) => [f.name, read(f, form.get(f.name) ?? '')]))
     act(async () => {
-      await save(config.table, config.prepare?.(values, row) ?? values, row.id)
+      const saved = await save(config.table, config.prepare?.(values, currentRow) ?? values, currentRow.id)
+      if (config.table === 'products' && !currentRow.id) {
+        setCurrentRow(saved)
+        setDetail(['Product saved. You can now add product photos and variants below.'])
+        notify('Product saved. Add its photos and variants below.')
+        return
+      }
     }, 'Saved')
   }
   return (
     <dialog ref={ref} onClose={onClose} className="ml-auto mr-0 h-dvh max-h-dvh w-full max-w-lg overflow-y-auto bg-ivory p-6 text-espresso">
       <button onClick={() => ref.current.close()} className="float-right min-h-11 underline">Close</button>
-      <h2 className="text-3xl">{row.id ? 'Details' : 'New'}: {config.title}</h2>
+      <h2 className="text-3xl">{currentRow.id ? 'Details' : 'New'}: {config.title}</h2>
       {detail && <ul className="my-4 rounded-xl bg-blush p-4 text-sm">{detail.map((line, i) => <li key={i} className="py-1">{line}</li>)}</ul>}
       {config.fields && <form onSubmit={submit} className="mt-4 grid gap-3">
         {config.fields.map((f) => <label key={f.name} className={f.type === 'check' ? 'flex items-center gap-3' : 'grid gap-1'}>{f.label}
-          {f.type === 'check' ? <input type="checkbox" name={f.name} defaultChecked={row[f.name]} className="order-first size-5 accent-mauve" />
-            : f.type === 'area' ? <textarea name={f.name} defaultValue={row[f.name] ?? ''} rows="3" className="field py-2" />
+          {f.type === 'check' ? <input type="checkbox" name={f.name} defaultChecked={currentRow[f.name]} className="order-first size-5 accent-mauve" />
+            : f.type === 'area' ? <textarea name={f.name} defaultValue={currentRow[f.name] ?? ''} rows="3" className="field py-2" />
             : f.type === 'select' ? <select name={f.name} required={f.required} defaultValue={row[f.name] ?? ''} className="field"><option value="">Choose</option>{f.options(lookups).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-            : <input name={f.name} required={f.required} type={f.type === 'money' || f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} min="0" step={f.type === 'money' ? '0.01' : '1'} defaultValue={initial(f, row[f.name])} className="field" />}
+            : <input name={f.name} required={f.required} type={f.type === 'money' || f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} min="0" step={f.type === 'money' ? '0.01' : '1'} defaultValue={initial(f, currentRow[f.name])} className="field" />}
         </label>)}
         <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
       </form>}
-      {config.table === 'products' && row.id && <><Photos row={row} notify={notify} /><VariantManager row={row} notify={notify} /></>}
-      {config.extra && row.id && <config.extra row={row} notify={notify} />}
-      {config.remove && row.id && <button disabled={busy} onClick={() => confirm ? act(async () => { await (config.remove === true ? remove(config.table, row.id) : config.remove(row)) }, 'Deleted') : setConfirm(true)} className="mt-8 min-h-11 text-red-800 underline">{confirm ? 'Tap again to permanently delete' : 'Delete'}</button>}
+      {config.table === 'products' && currentRow.id && <><Photos row={currentRow} notify={notify} /><VariantManager row={currentRow} notify={notify} /></>}
+      {config.table === 'products' && !currentRow.id && <p className="mt-5 rounded-xl bg-blush p-4 text-sm text-mauve-ink">Save the product details first. Its photo gallery and variant/stock manager will appear here immediately after saving.</p>}
+      {config.extra && currentRow.id && <config.extra row={currentRow} notify={notify} />}
+      {config.remove && currentRow.id && <button disabled={busy} onClick={() => confirm ? act(async () => { await (config.remove === true ? remove(config.table, currentRow.id) : config.remove(currentRow)) }, 'Deleted') : setConfirm(true)} className="mt-8 min-h-11 text-red-800 underline">{confirm ? 'Tap again to permanently delete' : 'Delete'}</button>}
     </dialog>
   )
 }
