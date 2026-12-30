@@ -1,4 +1,3 @@
-import Photos from '../../components/admin/Photos'
 import { addressesOf, ordersOf, photosOf, remove, removeFiles } from '../../services/admin'
 import { money } from '../../utils/money'
 
@@ -11,7 +10,7 @@ const slugged = (v) => ({ ...v, slug: v.slug || slugify(v.name) })
 const named = { columns: [['Name', (r) => r.name], ['Slug', (r) => r.slug]], fields: [t('name', 'Name', req), t('slug', 'Web address name (blank = automatic)')], prepare: slugged, create: true, remove: true, order: 'name' }
 
 export const sections = {
-  products: { title: 'Products', table: 'products', select: '*, categories(name), product_variants(stock)', order: 'created_at', ascending: false, lookups: { categories: 'categories' }, create: true, extra: Photos,
+  products: { title: 'Products', table: 'products', select: '*, categories(name), product_variants(stock)', order: 'created_at', ascending: false, lookups: { categories: 'categories' }, create: true,
     columns: [['Name', (r) => r.name], ['Category', (r) => r.categories?.name ?? 'None'], ['Stock', (r) => r.product_variants?.reduce((a, v) => a + v.stock, 0) ?? 0], ['Live', (r) => yes(r.published)]],
     fields: [t('name', 'Name', req), t('slug', 'Web address name (blank = automatic)'), t('category_id', 'Category', { type: 'select', options: (l) => (l.categories ?? []).map((c) => [c.id, c.name]) }),
       t('description', 'Description', { type: 'area' }), t('care', 'Care instructions', { type: 'area' }), t('published', 'Show in shop (needs a variant)', { type: 'check' })],
