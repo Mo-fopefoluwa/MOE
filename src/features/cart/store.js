@@ -12,6 +12,7 @@ export const useShop = create(persist((set, get) => ({
     return { items: next }
   }),
   add: (id, qty = 1) => { get().setQty(id, (get().items[id] ?? 0) + qty); set({ cartOpen: true }) },
+  clearCart: () => set({ items: {} }),
   toggleWish: (slug) => set(({ wishlist }) => ({
     wishlist: wishlist.includes(slug) ? wishlist.filter((s) => s !== slug) : [...wishlist, slug],
   })),
