@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Menu } from 'lucide-react'
 import { motion, MotionConfig } from 'motion/react'
 import { useAuth } from '../features/auth/AuthProvider'
@@ -12,6 +12,7 @@ export default function AdminLayout() {
   const { admin, error } = useAdminStatus()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   if (admin === null) return <p className="p-10">Checking access…</p>
   if (!user) return <Navigate to="/login?next=/admin" replace />
   if (!admin) return <p className="p-10">{error || `${user.email} is not an admin.`} <Link to="/" className="underline">Back to the shop</Link></p>
@@ -24,7 +25,10 @@ export default function AdminLayout() {
           <nav className={`${open ? 'grid' : 'hidden'} mt-4 gap-1 md:grid`}>{links.map(([path, label]) => <NavLink key={path} end to={`/admin/${path}`} onClick={() => setOpen(false)} className={({ isActive }) => `rounded-full px-4 py-2 transition hover:translate-x-1 ${isActive ? 'bg-gold text-espresso' : ''}`}>{label}</NavLink>)}
             <Link to="/" className="mt-4 px-4 py-2 underline">View shop</Link></nav>
         </aside>
-        <motion.main key={pathname} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="min-w-0 p-5 md:p-8"><Outlet /></motion.main>
+        <div className="min-w-0"><header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-rose bg-ivory/90 px-5 py-3 backdrop-blur md:px-8">
+          <form onSubmit={(e) => { e.preventDefault(); navigate(`/admin/products?q=${encodeURIComponent(new FormData(e.currentTarget).get('q'))}`) }} className="flex flex-1 gap-2"><input name="q" type="search" placeholder="Search products" aria-label="Search products" className="field w-full max-w-sm rounded-full" /><button className="btn">Search</button></form>
+          <span className="text-sm">{user.email}</span></header>
+        <motion.main key={pathname} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="min-w-0 p-5 md:p-8"><Outlet /></motion.main></div>
       </div>
     </MotionConfig>
   )

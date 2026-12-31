@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { toast } from '../Toast'
 import { motion } from 'motion/react'
 import { list, remove, save } from '../../services/admin'
 import Photos from './Photos'
@@ -23,7 +25,7 @@ function Drawer({ config, row, lookups, onClose, onDone, notify }) {
     if (!ref.current.open) ref.current.showModal()
     config.detail?.(currentRow).then(setDetail).catch((e) => notify(e.message))
   }, [])
-  const act = async (task, done) => { setBusy(true); try { const result = await task(); if (result !== false) onDone(done) } catch (e) { setDetail([e.message]) } finally { setBusy(false) } }
+  const act = async (task, done) => { setBusy(true); try { const result = await task(); if (result !== false) onDone(done) } catch (e) { setDetail([e.message]); notify(`Error: ${e.message}`) } finally { setBusy(false) } }
   const submit = (e) => {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
@@ -63,9 +65,11 @@ function Drawer({ config, row, lookups, onClose, onDone, notify }) {
 export default function Resource({ config }) {
   const [rows, setRows] = useState(null)
   const [lookups, setLookups] = useState({})
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '')
   const [open, setOpen] = useState(null)
-  const [message, setMessage] = useState('')
+  const setMessage = toast
+  const [params] = useSearchParams()
+  useEffect(() => { setQuery(params.get('q') ?? '') }, [params])
   const load = async () => {
     try {
       setRows(await list(config.table, config.select, config.order, config.ascending))
@@ -85,10 +89,10 @@ export default function Resource({ config }) {
       <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" aria-label="Search" className="field" />
       <button onClick={exportCsv} className="min-h-11 underline">Export CSV</button>
       {config.create && <button className="btn" onClick={() => setOpen({})}>Add new</button>}</div>
-    <p role="status" className="my-3 min-h-6 text-mauve-ink">{message}</p>
+    <div className="h-4" />
     {!rows ? <div className="h-40 animate-pulse rounded-2xl bg-blush" /> : !shown.length ? <p className="rounded-2xl bg-blush p-10 text-center">Nothing here yet.</p>
-      : <div className="overflow-x-auto rounded-2xl border border-rose bg-ivory shadow-sm"><table className="w-full text-left text-sm">
-        <thead className="bg-blush"><tr>{config.columns.map(([h]) => <th key={h} className="p-3">{h}</th>)}<th /></tr></thead>
+      : <div className="max-h-[65vh] overflow-auto rounded-2xl border border-rose bg-ivory shadow-sm"><table className="w-full text-left text-sm">
+        <thead className="sticky top-0 z-10 bg-blush"><tr>{config.columns.map(([h]) => <th key={h} className="p-3">{h}</th>)}<th /></tr></thead>
         <tbody>{shown.map((r, i) => <motion.tr key={r.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * 0.03 }} className="border-t border-rose hover:bg-blush/60">
           {config.columns.map(([h, get]) => <td key={h} className="p-3">{get(r)}</td>)}
           <td className="p-3 text-right"><button onClick={() => setOpen(r)} className="min-h-11 underline">Open</button></td></motion.tr>)}</tbody>
