@@ -20,7 +20,7 @@ export default function AdminLayout() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
-        <aside className="bg-espresso p-4 text-ivory md:sticky md:top-0 md:h-dvh md:overflow-y-auto">
+        <aside className="no-scrollbar bg-espresso p-4 text-ivory md:sticky md:top-0 md:h-dvh md:overflow-y-auto">
           <div className="flex items-center justify-between"><Logo /><button onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu" className="size-11 md:hidden"><Menu className="mx-auto" /></button></div>
           <nav className={`${open ? 'grid' : 'hidden'} mt-4 gap-1 md:grid`}>{links.map(([path, label]) => <NavLink key={path} end to={`/admin/${path}`} onClick={() => setOpen(false)} className={({ isActive }) => `rounded-full px-4 py-2 transition hover:translate-x-1 ${isActive ? 'bg-gold text-espresso' : ''}`}>{label}</NavLink>)}
             <Link to="/" className="mt-4 px-4 py-2 underline">View shop</Link></nav>

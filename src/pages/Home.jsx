@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import Hero from '../components/Hero'
 import Jewel from '../components/Jewel'
+import StackBanner from '../components/StackBanner'
 import ShopTheLook from '../components/ShopTheLook'
 import ProductCard from '../components/ProductCard'
 import { FadeUp, Marquee, RevealText } from '../components/motion'
@@ -29,10 +30,6 @@ export default function Home() {
     </section>
     <ShopTheLook />
     <Rail title="Our sample favourites" items={all.filter((p) => p.best)} />
-    <section className="relative isolate mt-24 overflow-hidden bg-espresso py-28 text-center text-ivory">
-      <div aria-hidden="true" className="aurora -z-10 opacity-30" />
-      <div className="wrap"><RevealText text="One piece quietly, or stack them all" className="mx-auto max-w-2xl text-5xl md:text-7xl" />
-        <FadeUp delay={0.4}><Link to="/shop" className="mt-8 inline-flex min-h-11 items-center rounded-full border border-gold px-8 text-gold transition hover:bg-gold hover:text-espresso">Start your stack</Link></FadeUp></div>
-    </section>
+    <StackBanner />
   </>)
 }

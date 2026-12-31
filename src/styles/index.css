@@ -61,3 +61,21 @@ dialog[open] { animation: slide-in .5s cubic-bezier(.22,1,.36,1); }
 .toast { animation: slide-in .4s ease; }
 .link-line { background: linear-gradient(var(--color-gold), var(--color-gold)) left bottom / 0 1px no-repeat; transition: background-size .35s; padding-block: .25rem; }
 .link-line:hover { background-size: 100% 1px; }
+
+/* Slim gold scrollbars everywhere */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-mauve) transparent;
+}
+
+.soft-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-mauve) transparent;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

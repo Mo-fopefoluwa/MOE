@@ -6,13 +6,22 @@ import { money } from '../../utils/money'
 const Bars = ({ title, items, format = (v) => v, empty }) => {
   const max = Math.max(1, ...items.map(([, v]) => v))
   return (
-    <section className="rounded-2xl border border-rose bg-ivory p-5"><h2 className="mb-4 text-3xl">{title}</h2>
-      {!items.length ? <p className="text-sm">{empty}</p> : items.map(([label, v], i) => <div key={label + i} className="mb-2 grid grid-cols-[1fr_1fr_auto] items-center gap-3 text-sm"><span>{label}</span>
-        <span className="h-2 rounded-full bg-blush"><motion.span initial={{ width: 0 }} animate={{ width: `${(v / max) * 100}%` }} transition={{ delay: i * 0.05 }} className="block h-2 rounded-full bg-gold" /></span><span>{format(v)}</span></div>)}
+    <section className="self-start rounded-2xl border border-rose bg-ivory p-5">
+      <h2 className="mb-4 text-3xl">{title}</h2>
+      <div className="soft-scroll max-h-72 overflow-y-auto pr-2">
+        {!items.length ? <p className="text-sm">{empty}</p> : items.map(([label, v], i) => (
+          <div key={label + i} className="mb-2 grid grid-cols-[1fr_1fr_auto] items-center gap-3 text-sm">
+            <span>{label}</span>
+            <span className="h-2 rounded-full bg-blush">
+              <motion.span initial={{ width: 0 }} animate={{ width: `${(v / max) * 100}%` }} className="block h-2 rounded-full bg-gold" />
+            </span>
+            <span>{format(v)}</span>
+          </div>
+        ))}
+      </div>
     </section>
   )
 }
-
 export default function Overview() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
