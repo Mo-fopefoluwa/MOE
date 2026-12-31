@@ -6,6 +6,7 @@ import AuthProvider from './features/auth/AuthProvider'
 import { loadCatalog } from './services/catalog'
 import Toaster from './components/Toast'
 import WishlistSync from './features/wishlist/WishlistSync'
+import { loadSettings } from './services/settings'
 import './styles/index.css'
 
-loadCatalog().finally(() => createRoot(document.getElementById('root')).render(<StrictMode><AuthProvider><RouterProvider router={router} /><WishlistSync /><Toaster /></AuthProvider></StrictMode>))
+Promise.allSettled([loadCatalog(), loadSettings()]).then(() => createRoot(document.getElementById('root')).render(<StrictMode><AuthProvider><RouterProvider router={router} /><WishlistSync /><Toaster /></AuthProvider></StrictMode>))

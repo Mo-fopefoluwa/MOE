@@ -56,7 +56,7 @@ function Drawer({ config, row, lookups, onClose, onDone, notify }) {
       </form>}
       {config.table === 'products' && currentRow.id && <><Photos row={currentRow} notify={notify} /><VariantManager row={currentRow} notify={notify} /></>}
       {config.table === 'products' && !currentRow.id && <p className="mt-5 rounded-xl bg-blush p-4 text-sm text-mauve-ink">Save the product details first. Its photo gallery and variant/stock manager will appear here immediately after saving.</p>}
-      {config.extra && currentRow.id && <config.extra row={currentRow} notify={notify} />}
+      {config.extra && currentRow.id && <config.extra row={currentRow} notify={notify} onDone={onDone} />}
       {config.remove && currentRow.id && <button disabled={busy} onClick={() => confirm ? act(async () => { await (config.remove === true ? remove(config.table, currentRow.id) : config.remove(currentRow)) }, 'Deleted') : setConfirm(true)} className="mt-8 min-h-11 text-red-800 underline">{confirm ? 'Tap again to permanently delete' : 'Delete'}</button>}
     </dialog>
   )

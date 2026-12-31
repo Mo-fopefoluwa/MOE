@@ -1,4 +1,6 @@
 import { addressesOf, ordersOf, photosOf, remove, removeFiles } from '../../services/admin'
+import OrderActions from '../../components/admin/OrderActions'
+import StockAdjust from '../../components/admin/StockAdjust'
 import { money } from '../../utils/money'
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -16,9 +18,13 @@ export const sections = {
       t('description', 'Description', { type: 'area' }), t('care', 'Care instructions', { type: 'area' }), t('published', 'Show in shop (needs a variant)', { type: 'check' })],
     prepare: slugged,
     remove: async (row) => { const photos = await photosOf(row.id); await remove('products', row.id); await removeFiles(photos.map((p) => p.path)) } },
+  inventory: { title: 'Inventory', table: 'product_variants', select: '*, products(name)', order: 'stock', extra: StockAdjust,
+    columns: [['Product', (r) => r.products?.name ?? ''], ['Option', (r) => r.label], ['Stock', (r) => r.stock], ['Alert', (r) => (r.stock === 0 ? 'Out of stock' : r.stock <= r.low_stock_at ? 'Low' : '')]] },
+  history: { title: 'Stock history', table: 'inventory_movements', select: '*, product_variants(label, products(name))', order: 'created_at', ascending: false,
+    columns: [['Date', (r) => new Date(r.created_at).toLocaleString('en-NG')], ['Product', (r) => `${r.product_variants?.products?.name} (${r.product_variants?.label})`], ['Change', (r) => r.change], ['Reason', (r) => r.reason]] },
   categories: { title: 'Categories', table: 'categories', ...named },
   collections: { title: 'Collections', table: 'collections', ...named, fields: [...named.fields, t('published', 'Published', { type: 'check' })] },
-  orders: { title: 'Orders', table: 'orders', select: '*, order_items(*), payments(*)', order: 'created_at', ascending: false,
+  orders: { extra: OrderActions, title: 'Orders', table: 'orders', select: '*, order_items(*), payments(*)', order: 'created_at', ascending: false,
     columns: [['Order', (r) => `#${r.number}`], ['Email', (r) => r.email], ['Status', (r) => r.status], ['Total', (r) => money(r.total_kobo)], ['Date', (r) => date(r.created_at)]],
     detail: async (r) => [`Phone: ${r.phone}`, `Deliver to: ${Object.values(r.shipping_address).join(', ')}`, ...r.order_items.map((i) => `${i.quantity} × ${i.name} (${i.label}) at ${money(i.unit_price_kobo)}`), ...r.payments.map((p) => `Payment ${p.reference}: ${p.status}, ${money(p.amount_kobo)}`)] },
   customers: { title: 'Customers', table: 'profiles', order: 'created_at', ascending: false,

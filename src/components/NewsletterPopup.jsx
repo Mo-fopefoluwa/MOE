@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../services/supabase'
 import { siteConfig } from '../config/siteConfig'
+import { useAuth } from '../features/auth/AuthProvider'
 import { toast } from './Toast'
 
 const read = () => { try { return sessionStorage.getItem('popup') || localStorage.getItem('subscribed') } catch { return null } }
@@ -9,17 +10,22 @@ const write = (store, key) => { try { window[store].setItem(key, '1') } catch { 
 export default function NewsletterPopup() {
   const ref = useRef(null)
   const [busy, setBusy] = useState(false)
+  const { user, loading } = useAuth()
   useEffect(() => {
-    if (!supabase || read()) return
-    const timer = setTimeout(() => { if (!document.querySelector('dialog[open]')) { ref.current.showModal(); write('sessionStorage', 'popup') } }, 2000)
-    return () => clearTimeout(timer)
-  }, [])
+    if (!supabase || loading || read()) return
+    let cancelled = false
+    const timer = setTimeout(async () => {
+      if (user && (await supabase.rpc('is_subscribed')).data) return write('localStorage', 'subscribed')
+      if (cancelled) return
+      if (!document.querySelector('dialog[open]')) { ref.current.showModal(); write('sessionStorage', 'popup') } }, 2000)
+    return () => { cancelled = true; clearTimeout(timer) }
+  }, [user?.id, loading])
   const submit = async (e) => {
     e.preventDefault(); setBusy(true)
-    const { error } = await supabase.rpc('subscribe_newsletter', { p_email: new FormData(e.currentTarget).get('email') })
+    const { data: added, error } = await supabase.rpc('subscribe_newsletter', { p_email: new FormData(e.currentTarget).get('email') })
     setBusy(false)
     if (error) return toast(`Signup failed: ${error.message}`)
-    write('localStorage', 'subscribed'); ref.current.close(); toast('You’re on the list ♡')
+    write('localStorage', 'subscribed'); ref.current.close(); toast(added ? 'You’re on the list ♡' : 'That email is already on our list')
   }
   return (
     <dialog ref={ref} aria-label="Join the list" className="m-auto w-[min(92vw,26rem)] overflow-hidden rounded-t-[8rem] rounded-b-2xl bg-blush p-8 text-center text-espresso">
