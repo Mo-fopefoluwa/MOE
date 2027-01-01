@@ -93,13 +93,17 @@ export default function Checkout() {
       if (error) throw error
 
       if (saveNewAddress && !selectedAddressId) {
-        const { error: addressError } = await supabase.from('addresses').insert({
-          user_id: user.id,
-          ...shippingAddress,
-        })
-        if (addressError) {
-          console.error('Order placed, but address could not be saved:', addressError)
-          setMessage('Your order was placed, but we could not save this address to your account. You can add it from your Addresses tab.')
+        // Avoid creating another saved record when this address already exists.
+        const alreadySaved = saved.some((address) => sameAddress(address, shippingAddress))
+        if (!alreadySaved) {
+          const { error: addressError } = await supabase.from('addresses').insert({
+            user_id: user.id,
+            ...shippingAddress,
+          })
+          if (addressError) {
+            console.error('Order placed, but address could not be saved:', addressError)
+            setMessage('Your order was placed, but we could not save this address to your account. You can add it from your Addresses tab.')
+          }
         }
       }
 
