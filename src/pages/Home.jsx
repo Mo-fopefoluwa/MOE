@@ -7,17 +7,22 @@ import Showcase from '../components/Showcase'
 import StackBanner from '../components/StackBanner'
 import ShopTheLook from '../components/ShopTheLook'
 import { FadeUp, Marquee, RevealText } from '../components/motion'
-import { getProducts } from '../services/catalog'
+import { loadCatalog, useCatalog } from '../services/catalog'
 import { siteConfig } from '../config/siteConfig'
+import { useRef } from 'react'
+import useMutedAutoplay from '../hooks/useMutedAutoplay'
 
 const categories = [['Earrings', 'pearl-drops'], ['Necklaces', 'layer-chain'], ['Rings', 'signet'], ['Bracelets', 'tennis-bracelet'], ['Accessories', 'silk-scrunchie']]
 
 export default function Home() {
-  const all = getProducts()
+  const { products, status, error } = useCatalog()
+  const video = useRef(null)
+  useMutedAutoplay(video)
   return (<>
-    <Hero  />
+    <Hero />
     <Marquee items={['New arrivals', 'Stack them your way', 'Made to be noticed', 'Soft gold moments']} />
-    <Showcase tabs={[['New arrivals', all.filter((p) => p.isNew)], ['Best sellers', all.filter((p) => p.best)], ['All pieces', all]]} />
+    <Showcase tabs={[['New arrivals', products.filter((p) => p.isNew)], ['Best sellers', products.filter((p) => p.best)], ['All pieces', products]]}
+      loading={status === 'loading'} error={status === 'error' ? error : null} onRetry={() => loadCatalog({ force: true })} />
     <section className="wrap mt-24 text-center">
       <h2><Gloss className="text-6xl md:text-8xl">Collections</Gloss></h2>
       <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-5">{categories.map(([name, slug], i) => (
@@ -31,7 +36,7 @@ export default function Home() {
         <p className="mt-5 max-w-md">{siteConfig.description}</p><Link to="/about" className="btn mt-6 bg-mauve">More about us →</Link>
         <p className="mt-8"><Gloss className="text-8xl md:text-9xl">{siteConfig.storeName}</Gloss></p></div>
       <div className="relative h-[28rem]">
-        <video src="/homevidthree.mp4" autoPlay muted loop playsInline aria-hidden="true" className="absolute right-0 top-8 h-80 w-2/3 rounded-3xl object-cover motion-reduce:hidden" />
+        <video ref={video} src="/homevidthree.mp4" autoPlay muted loop playsInline preload="auto" aria-hidden="true" className="absolute right-0 top-8 h-80 w-2/3 rounded-3xl object-cover motion-reduce:hidden" />
         <div className="stage float absolute bottom-0 left-4 w-2/5 rotate-[-8deg] rounded-3xl p-3 shadow-xl"><Jewel slug="ribbon-pendant" /></div>
         <Chrome className="absolute -top-4 left-0 w-40" />
       </div>
