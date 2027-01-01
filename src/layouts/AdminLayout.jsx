@@ -16,7 +16,7 @@ export default function AdminLayout() {
   if (admin === null) return <p className="p-10">Checking access…</p>
   if (!user) return <Navigate to="/login?next=/admin" replace />
   if (!admin) return <p className="p-10">{error || `${user.email} is not an admin.`} <Link to="/" className="underline">Back to the shop</Link></p>
-  const links = [['', 'Overview'], ...Object.entries(sections).map(([path, s]) => [path, s.title]), ['reports', 'Reports'], ['settings', 'Store settings']]
+  const links = [['', 'Overview'], ...Object.entries(sections).map(([path, s]) => [path, s.title]), ['admins', 'Admins'], ['reports', 'Reports'], ['settings', 'Store settings']]
   return (
     <MotionConfig reducedMotion="user">
       <div className="admin min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
