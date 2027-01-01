@@ -10,7 +10,7 @@ import { states } from '../data/states'
 
 const addressFields = ['recipient', 'phone', 'street', 'city', 'state']
 const normalizePhone = (value) => {
-  const digits = String(value ?? '').replace(/\\D/g, '')
+  const digits = String(value ?? '').replace(/\D/g, '')
   return digits.startsWith('234') ? `+${digits}` : digits.startsWith('0') ? `+234${digits.slice(1)}` : `+234${digits}`
 }
 const sameAddress = (a, b) => addressFields.every((key) => {
@@ -63,7 +63,7 @@ export default function Checkout() {
     const form = Object.fromEntries(new FormData(e.currentTarget))
     form.phone = normalizePhone(form.phone)
 
-    if (!/^\\+234[789]\\d{9}$/.test(form.phone)) {
+    if (!/^\+234[789]\d{9}$/.test(form.phone)) {
       return setMessage('Enter a Nigerian mobile number, like 0803 123 4567.')
     }
 
