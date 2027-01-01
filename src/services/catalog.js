@@ -20,9 +20,18 @@ export async function loadCatalog() {
     emit({ status: 'error', error: 'The product catalogue is not connected to Supabase.', products: [] })
     return
   }
-  const { data, error } = await supabase.from('products')
-    .select('slug, name, description, categories(name), product_variants(id, label, sku, price_kobo, sale_price_kobo, stock), product_images(path, position, variant_id)')
-    .eq('published', true).order('created_at', { ascending: false })
+  let data, error
+  try {
+    const result = await supabase.from('products')
+      .select('slug, name, description, created_at, categories(name), product_variants(id, label, sku, price_kobo, sale_price_kobo, stock), product_images(path, position, variant_id)')
+      .eq('published', true).order('created_at', { ascending: false })
+    data = result.data
+    error = result.error
+  } catch (cause) {
+    console.error('Unable to reach the Supabase product catalogue:', cause)
+    emit({ status: 'error', error: 'We couldn’t connect to the catalogue. Please try again.', products: [] })
+    return
+  }
   if (error) {
     console.error('Unable to load the Supabase product catalogue:', error)
     emit({ status: 'error', error: 'We couldn’t load the catalogue. Please try again.', products: [] })
@@ -32,8 +41,8 @@ export async function loadCatalog() {
     const imageUrl = (image) => supabase.storage.from('products').getPublicUrl(image.path).data.publicUrl
     const images = (p.product_images ?? []).filter((image) => !image.variant_id).sort((a, b) => a.position - b.position).map(imageUrl)
     return {
-      slug: p.slug, name: p.name, description: p.description ?? '',
-      category: p.categories?.name ?? 'Accessories', image: images[0] ?? '', images,
+      slug: p.slug, name: p.name, description: p.description ?? '', createdAt: p.created_at,
+      category: p.categories?.name ?? 'Accessories', image: images[0] ?? p.product_images?.[0] ? imageUrl(p.product_images[0]) : '', images,
       variants: [...p.product_variants].sort((a, b) => String(a.sku ?? '').localeCompare(String(b.sku ?? ''), undefined, { numeric: true })).map((variant) => ({
         id: variant.id, label: variant.label, stock: variant.stock, price: variant.sale_price_kobo ?? variant.price_kobo,
         images: (p.product_images ?? []).filter((image) => image.variant_id === variant.id).sort((a, b) => a.position - b.position).map(imageUrl),
