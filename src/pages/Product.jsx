@@ -6,7 +6,7 @@ import BuyBox from '../components/BuyBox'
 import ProductCard from '../components/ProductCard'
 import { FadeUp, RevealText } from '../components/motion'
 import { details } from '../data/details'
-import { getProduct, getProducts } from '../services/catalog'
+import { getProduct, getProducts, useCatalog } from '../services/catalog'
 import { useShop } from '../features/cart/store'
 
 const KEY = 'recently-viewed'
@@ -66,7 +66,10 @@ function Details({ product }) {
 
 export default function Product() {
   const { slug } = useParams()
+  const { status, error } = useCatalog()
   const product = getProduct(slug)
+  if (status === 'loading') return <div className="wrap mt-10"><div className="grid gap-10 md:grid-cols-2"><div className="aspect-[4/5] animate-pulse rounded-2xl bg-blush" /><div className="space-y-5"><div className="h-8 w-3/4 animate-pulse rounded bg-blush" /><div className="h-4 w-full animate-pulse rounded bg-blush" /><div className="h-12 w-1/2 animate-pulse rounded bg-blush" /></div></div></div>
+  if (status === 'error') return <p role="status" className="wrap mt-10">{error}</p>
   return product ? <Details key={slug} product={product} />
     : <p className="wrap mt-10">We couldn’t find that piece. <Link to="/shop" className="underline">Back to the shop</Link></p>
 }
