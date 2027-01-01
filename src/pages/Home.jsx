@@ -7,21 +7,25 @@ import Showcase from '../components/Showcase'
 import StackBanner from '../components/StackBanner'
 import ShopTheLook from '../components/ShopTheLook'
 import { FadeUp, Marquee, RevealText } from '../components/motion'
-import { getProducts } from '../services/catalog'
+import { useCatalog } from '../services/catalog'
 import { siteConfig } from '../config/siteConfig'
 
 const categories = [['Earrings', 'pearl-drops'], ['Necklaces', 'layer-chain'], ['Rings', 'signet'], ['Bracelets', 'tennis-bracelet'], ['Accessories', 'silk-scrunchie']]
 
 export default function Home() {
-  const all = getProducts()
+  const { products, status, error } = useCatalog()
   return (<>
-    <Hero  />
+    <Hero />
     <Marquee items={['New arrivals', 'Stack them your way', 'Made to be noticed', 'Soft gold moments']} />
-    <Showcase tabs={[['New arrivals', all.filter((p) => p.isNew)], ['Best sellers', all.filter((p) => p.best)], ['All pieces', all]]} />
+    <Showcase tabs={[
+      ['New arrivals', products.filter((p) => p.isNew)],
+      ['Best sellers', products.filter((p) => p.best)],
+      ['All pieces', products],
+    ]} loading={status === 'loading'} error={error} />
     <section className="wrap mt-24 text-center">
       <h2><Gloss className="text-6xl md:text-8xl">Collections</Gloss></h2>
       <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-5">{categories.map(([name, slug], i) => (
-        <FadeUp key={name} delay={i * 0.08}><Link to={`/shop?category=${name}`} className="group block rounded-t-full rounded-b-3xl bg-blush p-3 transition duration-500 hover:-translate-y-3">
+        <FadeUp key={name} delay={i * 0.08}><Link to={'/shop?category=' + name} className="group block rounded-t-full rounded-b-3xl bg-blush p-3 transition duration-500 hover:-translate-y-3">
           <div className="stage shine relative aspect-[3/4] overflow-hidden rounded-t-full rounded-b-2xl"><Jewel slug={slug} className="size-full p-3 transition duration-700 group-hover:rotate-12 group-hover:scale-125" /></div>
           <span className="mt-3 block font-display text-sm">{name}</span></Link></FadeUp>))}</div>
     </section>
