@@ -28,25 +28,32 @@ export default function Checkout() {
   const [order, setOrder] = useState(null)
   const [saved, setSaved] = useState([])
   const [selectedAddressId, setSelectedAddressId] = useState('')
+  const [delivery, setDelivery] = useState({ recipient: '', phone: '', street: '', city: '', state: '' })
 
   useEffect(() => {
     let active = true
     if (user && supabase) {
-      supabase.from('addresses').select('*').eq('user_id', user.id).order('created_at', { ascending: false })
-        .then(({ data }) => { if (active) setSaved(data ?? []) })
+      supabase.from('addresses').select('id, recipient, phone, street, city, state').eq('user_id', user.id).order('created_at', { ascending: false })
+        .then(({ data, error }) => {
+          if (!active) return
+          if (error) {
+            console.error('Could not load saved addresses:', error)
+            setMessage('Your saved addresses could not be loaded. You can still enter a new address.')
+            setSaved([])
+            return
+          }
+          setSaved(data ?? [])
+        })
     }
     return () => { active = false }
   }, [user?.id])
 
-  const fillSaved = (e) => {
-    const id = e.target.value
+  const fillSaved = (id) => {
     setSelectedAddressId(id)
     const address = saved.find((item) => String(item.id) === id)
-    const form = e.target.form
-    for (const key of addressFields) {
-      const field = form.elements.namedItem(key)
-      if (field) field.value = address?.[key] ?? ''
-    }
+    setDelivery(address
+      ? Object.fromEntries(addressFields.map((key) => [key, address[key] ?? '']))
+      : { recipient: '', phone: '', street: '', city: '', state: '' })
   }
 
   if (loading) return <PageSkeleton />
@@ -128,7 +135,7 @@ export default function Checkout() {
         <h1 className="text-4xl">Delivery details</h1>
         <p className="text-sm text-mauve-ink">{user.email}</p>
         {!!saved.length && <label className="grid gap-1">Would you like to use a saved address?
-          <select value={selectedAddressId} onChange={fillSaved} className="field">
+          <select value={selectedAddressId} onChange={(e) => fillSaved(e.target.value)} className="field">
             <option value="">No, enter a new address</option>
             {saved.map((address) => <option key={address.id} value={address.id}>{address.recipient}, {address.street}, {address.city}</option>)}
           </select>
@@ -141,12 +148,12 @@ export default function Checkout() {
         ].map(([name, label]) => (
           <label key={name} className="grid gap-1">
             {label}
-            <input name={name} required maxLength={name === 'street' ? 300 : 120} className="field" />
+            <input name={name} value={delivery[name]} onChange={(e) => { setSelectedAddressId(''); setDelivery((current) => ({ ...current, [name]: e.target.value })) }} required maxLength={name === 'street' ? 300 : 120} className="field" />
           </label>
         ))}
         <label className="grid gap-1">
           State
-          <select name="state" required className="field">
+          <select name="state" value={delivery.state} onChange={(e) => { setSelectedAddressId(''); setDelivery((current) => ({ ...current, state: e.target.value })) }} required className="field">
             <option value="">Choose</option>
             {states.map((state) => <option key={state}>{state}</option>)}
           </select>
