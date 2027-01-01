@@ -31,7 +31,7 @@ export default function Home() {
         <p className="mt-5 max-w-md">{siteConfig.description}</p><Link to="/about" className="btn mt-6 bg-mauve">More about us →</Link>
         <p className="mt-8"><Gloss className="text-8xl md:text-9xl">{siteConfig.storeName}</Gloss></p></div>
       <div className="relative h-[28rem]">
-        <video src="/herovidone.mp4" autoPlay muted loop playsInline aria-hidden="true" className="absolute right-0 top-8 h-80 w-2/3 rounded-3xl object-cover motion-reduce:hidden" />
+        <video src="/homevidthree.mp4" autoPlay muted loop playsInline aria-hidden="true" className="absolute right-0 top-8 h-80 w-2/3 rounded-3xl object-cover motion-reduce:hidden" />
         <div className="stage float absolute bottom-0 left-4 w-2/5 rotate-[-8deg] rounded-3xl p-3 shadow-xl"><Jewel slug="ribbon-pendant" /></div>
         <Chrome className="absolute -top-4 left-0 w-40" />
       </div>
