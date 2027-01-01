@@ -8,6 +8,17 @@ import { getVariant } from '../services/catalog'
 import { money } from '../utils/money'
 import { states } from '../data/states'
 
+const addressFields = ['recipient', 'phone', 'street', 'city', 'state']
+const normalizePhone = (value) => {
+  const digits = String(value ?? '').replace(/\\D/g, '')
+  return digits.startsWith('234') ? `+${digits}` : digits.startsWith('0') ? `+234${digits.slice(1)}` : `+234${digits}`
+}
+const sameAddress = (a, b) => addressFields.every((key) => {
+  const left = String(a?.[key] ?? '').trim().toLowerCase()
+  const right = String(b?.[key] ?? '').trim().toLowerCase()
+  return key === 'phone' ? normalizePhone(left) === normalizePhone(right) : left === right
+})
+
 export default function Checkout() {
   const { user, loading } = useAuth()
   const items = useShop((s) => s.items)
@@ -16,10 +27,26 @@ export default function Checkout() {
   const [submitting, setSubmitting] = useState(false)
   const [order, setOrder] = useState(null)
   const [saved, setSaved] = useState([])
-  useEffect(() => { if (user) supabase.from('addresses').select('*').eq('user_id', user.id).then(({ data }) => setSaved(data ?? [])) }, [user?.id])
+  const [selectedAddressId, setSelectedAddressId] = useState('')
+
+  useEffect(() => {
+    let active = true
+    if (user && supabase) {
+      supabase.from('addresses').select('*').eq('user_id', user.id).order('created_at', { ascending: false })
+        .then(({ data }) => { if (active) setSaved(data ?? []) })
+    }
+    return () => { active = false }
+  }, [user?.id])
+
   const fillSaved = (e) => {
-    const a = saved.find((x) => x.id === e.target.value)
-    for (const key of ['recipient', 'phone', 'street', 'city', 'state']) e.target.form.elements[key].value = a?.[key] ?? ''
+    const id = e.target.value
+    setSelectedAddressId(id)
+    const address = saved.find((item) => String(item.id) === id)
+    const form = e.target.form
+    for (const key of addressFields) {
+      const field = form.elements.namedItem(key)
+      if (field) field.value = address?.[key] ?? ''
+    }
   }
 
   if (loading) return <PageSkeleton />
@@ -34,33 +61,37 @@ export default function Checkout() {
     if (!supabase) return setMessage('Checkout is unavailable right now. Please try again later.')
 
     const form = Object.fromEntries(new FormData(e.currentTarget))
-    const digits = String(form.phone ?? '').replace(/\D/g, '')
-    form.phone = digits.startsWith('234')
-      ? `+${digits}`
-      : digits.startsWith('0')
-        ? `+234${digits.slice(1)}`
-        : `+234${digits}`
+    form.phone = normalizePhone(form.phone)
 
-    if (!/^\+234[789]\d{9}$/.test(form.phone)) {
+    if (!/^\\+234[789]\\d{9}$/.test(form.phone)) {
       return setMessage('Enter a Nigerian mobile number, like 0803 123 4567.')
     }
 
     setSubmitting(true)
     setMessage('')
     try {
+      const shippingAddress = Object.fromEntries(addressFields.map((key) => [key, String(form[key] ?? '').trim()]))
+      shippingAddress.phone = form.phone
+
       const { data, error } = await supabase.rpc('place_manual_order', {
         p_items: lines.map((line) => ({ variant_id: line.id, quantity: line.qty })),
-        p_shipping_address: {
-          recipient: form.recipient,
-          phone: form.phone,
-          street: form.street,
-          city: form.city,
-          state: form.state,
-        },
+        p_shipping_address: shippingAddress,
       })
       if (error) throw error
-      const same = saved.some((a) => ['recipient', 'phone', 'street', 'city', 'state'].every((k) => a[k] === form[k].trim()))
-      if (!same) await supabase.from('addresses').insert({ recipient: form.recipient, phone: form.phone, street: form.street, city: form.city, state: form.state })
+
+      // Reusing an address must never create another saved-address row.
+      // Only new checkout details are saved, and exact existing matches are reused.
+      if (!selectedAddressId) {
+        const duplicate = saved.some((address) => sameAddress(address, shippingAddress))
+        if (!duplicate) {
+          const { error: addressError } = await supabase.from('addresses').insert({
+            ...shippingAddress,
+            user_id: user.id,
+          })
+          if (addressError) console.error('Order placed, but address was not saved:', addressError)
+        }
+      }
+
       setOrder(data)
       clearCart()
     } catch (error) {
@@ -73,7 +104,6 @@ export default function Checkout() {
   if (order) {
     return (
       <div className="wrap mt-16 max-w-2xl rounded-soft flex flex-col justify-center items-center bg-blush p-8 text-center">
-        {/* <p className="font-accent text-mauve-ink">MOÉ</p> */}
         <img className="w-14 h-14" src="./MOE-logo-transparentbg.png" alt="" />
         <h1 className="mt-3 text-4xl text-center w-full">Your order is in!</h1>
         <p className="mt-4">We’ve received your order and it’s now in your account.</p>
@@ -81,7 +111,7 @@ export default function Checkout() {
         <p className="mt-5 text-xl">Order subtotal: <strong>{money(order.total_kobo)}</strong></p>
         <p className="mt-2 text-sm text-mauve-ink">Shipping fee will be confirmed with you before payment.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link to="/account" className="btn">View my orders</Link>
+          <Link to="/account?tab=orders" className="btn">View my orders</Link>
           <Link to="/shop" className="inline-flex min-h-11 items-center px-4 underline text-mauve-ink">Continue shopping</Link>
         </div>
       </div>
@@ -97,7 +127,12 @@ export default function Checkout() {
       <section className="grid content-start gap-3 rounded-soft bg-blush p-6">
         <h1 className="text-4xl">Delivery details</h1>
         <p className="text-sm text-mauve-ink">{user.email}</p>
-        {!!saved.length && <label className="grid gap-1">Use a saved address<select onChange={fillSaved} className="field"><option value="">Enter a new one</option>{saved.map((a) => <option key={a.id} value={a.id}>{a.recipient}, {a.street}, {a.city}</option>)}</select></label>}
+        {!!saved.length && <label className="grid gap-1">Would you like to use a saved address?
+          <select value={selectedAddressId} onChange={fillSaved} className="field">
+            <option value="">No, enter a new address</option>
+            {saved.map((address) => <option key={address.id} value={address.id}>{address.recipient}, {address.street}, {address.city}</option>)}
+          </select>
+        </label>}
         {[
           ['recipient', 'Full name'],
           ['phone', 'Phone'],
