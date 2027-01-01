@@ -66,11 +66,14 @@ export default function Checkout() {
       <div className="wrap mt-16 max-w-2xl rounded-soft bg-blush p-8 text-center">
         <p className="font-accent text-mauve-ink">MOÉ</p>
         <h1 className="mt-3 text-4xl">Your order is in!</h1>
-        <p className="mt-4">Order <strong>#{order.order_number}</strong> has been received.</p>
-        <p className="mt-2">Payment has not been collected yet. We’ll contact you to confirm delivery and arrange payment.</p>
+        <p className="mt-4">We’ve received your order and it’s now in your account.</p>
+        <p className="mt-2">You can follow its progress anytime from your account. We’ll contact you to confirm delivery and arrange payment.</p>
         <p className="mt-5 text-xl">Order subtotal: <strong>{money(order.total_kobo)}</strong></p>
         <p className="mt-2 text-sm text-mauve-ink">Shipping fee will be confirmed with you before payment.</p>
-        <Link to="/shop" className="btn mt-6 inline-flex">Continue shopping</Link>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link to="/account" className="btn">View my orders</Link>
+          <Link to="/shop" className="inline-flex min-h-11 items-center px-4 underline">Continue shopping</Link>
+        </div>
       </div>
     )
   }

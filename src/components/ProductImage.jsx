@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import Jewel from './Jewel'
 
 export default function ProductImage({ product, className = '' }) {
   const [loaded, setLoaded] = useState(false)
@@ -11,11 +10,8 @@ export default function ProductImage({ product, className = '' }) {
   }, [product.image])
 
   if (!product.image || failed) {
-    return (
-      <div role="img" aria-label={`Illustration of ${product.name}`} className={`stage grid aspect-[4/5] w-full place-items-center overflow-hidden ${className}`}>
-        <Jewel slug={product.slug} className="w-4/5 drop-shadow-lg transition duration-700 group-hover:scale-110 group-hover:-rotate-6" />
-      </div>
-    )
+    return <div role="img" aria-label={`No product image available for ${product.name}`}
+      className={`stage aspect-[4/5] w-full bg-blush ${className}`} />
   }
 
   return (

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router'
 import { supabase } from '../services/supabase'
 import { useAuth } from '../features/auth/AuthProvider'
+import OrderHistory from '../components/OrderHistory'
 
 export default function Account() {
   const { user, loading } = useAuth()
@@ -20,15 +21,16 @@ export default function Account() {
     setMessage(error ? error.message : 'Saved.')
   }
   return (
-    <div className="wrap mt-10 max-w-md">
+    <div className="wrap mt-10 max-w-4xl">
       <h1 className="text-5xl">My account</h1><p className="mt-2">{user.email}</p>
-      {profile && <form onSubmit={save} className="mt-6 grid gap-4">
+      {profile && <form onSubmit={save} className="mt-6 grid max-w-md gap-4">
         <label className="grid gap-1">Full name<input name="full_name" defaultValue={profile.full_name ?? ''} className="field" /></label>
         <label className="grid gap-1">Phone<input name="phone" type="tel" defaultValue={profile.phone ?? ''} className="field" /></label>
         <button className="btn">Save</button>
       </form>}
       <p role="status" className="mt-4">{message}</p>
-      <button onClick={() => supabase.auth.signOut()} className="mt-4 underline">Sign out</button>
+      <OrderHistory userId={user.id} />
+      <button onClick={() => supabase.auth.signOut()} className="mt-8 underline">Sign out</button>
     </div>
   )
 }
