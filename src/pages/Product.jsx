@@ -4,7 +4,8 @@ import { Gift, Heart, Ruler, Share2, Sparkles } from 'lucide-react'
 import Gallery from '../components/Gallery'
 import BuyBox from '../components/BuyBox'
 import ProductCard from '../components/ProductCard'
-import { FadeUp, RevealText } from '../components/motion'
+import { FadeUp } from '../components/motion'
+import Gloss from '../components/Gloss'
 import { details } from '../data/details'
 import { getProduct, getProducts } from '../services/catalog'
 import { useShop } from '../features/cart/store'
@@ -14,7 +15,7 @@ const readRecent = () => { try { return JSON.parse(localStorage.getItem(KEY)) ||
 
 const Row = ({ title, items }) => (
   <section className="mt-20">
-    <RevealText text={title} accent={1} className="mb-8 text-3xl md:text-4xl" />
+    <h2 className="mb-8"><Gloss className="text-3xl md:text-4xl">{title}</Gloss></h2>
     <div className="grid-products">{items.map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}</div>
   </section>
 )
@@ -53,7 +54,7 @@ function Details({ product }) {
           <div className="flex flex-wrap gap-2">
             {[product.category, product.isNew && 'New in'].filter(Boolean).map((t) => <span key={t} className="product-tag">{t}</span>)}
           </div>
-          <RevealText as="h1" text={product.name} accent={1} className="product-title mt-5 text-4xl md:text-5xl lg:text-6xl" />
+          <h1 className="product-title mt-5"><Gloss className="text-4xl md:text-5xl lg:text-6xl">{product.name}</Gloss></h1>
           <p className="product-description mt-4 max-w-xl text-sm leading-7 md:text-base">{product.description}</p>
           <BuyBox product={product} variant={selectedVariant} onVariantChange={setSelectedVariant} />
           <div className="product-actions mt-4 flex flex-wrap gap-x-7 gap-y-2 text-sm">
