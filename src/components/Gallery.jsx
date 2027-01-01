@@ -12,15 +12,19 @@ export default function Gallery({ product, variant }) {
   const activeIndex = Math.min(index, (photos?.length ?? views.length) - 1)
   const frame = (i) => <div className="overflow-hidden"><ProductImage product={photos ? { ...product, image: photos[i] } : product} className={photos ? '' : views[i][1]} /></div>
   return (
-    <div className="self-start md:sticky md:top-24">
-      <button onClick={() => setZoom(!zoom)} aria-pressed={zoom} aria-label="Zoom image" className="block w-full overflow-hidden rounded-t-full">
+    <div className="product-gallery self-start md:sticky md:top-24">
+      <button onClick={() => setZoom(!zoom)} aria-pressed={zoom} aria-label="Zoom image" className="product-gallery-main">
         <AnimatePresence mode="wait"><motion.div key={activeIndex} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className={`transition duration-500 ${zoom ? 'scale-175 cursor-zoom-out' : 'cursor-zoom-in'}`}>{frame(activeIndex)}</div>
+          <div className={`transition duration-500 ${zoom ? 'scale-150 cursor-zoom-out' : 'cursor-zoom-in'}`}>{frame(activeIndex)}</div>
         </motion.div></AnimatePresence>
+        <span className="product-gallery-hint">Tap to {zoom ? 'zoom out' : 'zoom in'}</span>
       </button>
-      <div className="mt-3 grid grid-cols-3 gap-3">{(photos ?? views).map((_, i) => (
-        <button key={i} onClick={() => { setIndex(i); setZoom(false) }} aria-label={`View ${i + 1}`} aria-pressed={i === activeIndex}
-          className={`overflow-hidden rounded-soft border-2 ${i === index ? 'border-gold' : 'border-transparent'}`}>{frame(i)}</button>))}</div>
+      <div className="mt-4 grid grid-cols-3 gap-3">
+        {(photos ?? views).map((_, i) => (
+          <button key={i} onClick={() => { setIndex(i); setZoom(false) }} aria-label={`View image ${i + 1}`} aria-pressed={i === activeIndex}
+            className={`product-gallery-thumb ${i === activeIndex ? 'is-active' : ''}`}>{frame(i)}</button>
+        ))}
+      </div>
     </div>
   )
 }
