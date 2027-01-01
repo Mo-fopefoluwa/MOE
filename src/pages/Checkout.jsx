@@ -29,10 +29,7 @@ export default function Checkout() {
   const [saved, setSaved] = useState([])
   const [selectedAddressId, setSelectedAddressId] = useState('')
   const [delivery, setDelivery] = useState({ recipient: '', phone: '', street: '', city: '', state: '' })
-  const [addressModalOpen, setAddressModalOpen] = useState(false)
-  const [addressDraft, setAddressDraft] = useState({ recipient: '', phone: '', street: '', city: '', state: '' })
-  const [savingAddress, setSavingAddress] = useState(false)
-  const [addressMessage, setAddressMessage] = useState('')
+  const [addressesLoading, setAddressesLoading] = useState(true)
 
   useEffect(() => {
     let active = true
@@ -44,37 +41,17 @@ export default function Checkout() {
             console.error('Could not load saved addresses:', error)
             setMessage('Your saved addresses could not be loaded. You can still enter a new address.')
             setSaved([])
+            setAddressesLoading(false)
             return
           }
           setSaved(data ?? [])
+          setAddressesLoading(false)
         })
+    } else {
+      setAddressesLoading(false)
     }
     return () => { active = false }
   }, [user?.id])
-
-  const saveAddress = async () => {
-    const next = Object.fromEntries(addressFields.map((key) => [key, String(addressDraft[key] ?? '').trim()]))
-    next.phone = normalizePhone(next.phone)
-    if (!/^\\+234[789]\\d{9}$/.test(next.phone)) {
-      setAddressMessage('Enter a Nigerian mobile number, like 0803 123 4567.')
-      return
-    }
-    if (saved.some((address) => sameAddress(address, next))) {
-      setAddressMessage('This address is already saved to your account.')
-      return
-    }
-    setSavingAddress(true)
-    setAddressMessage('')
-    const { data, error } = await supabase.from('addresses').insert({ ...next, user_id: user.id })
-      .select('id, recipient, phone, street, city, state').single()
-    setSavingAddress(false)
-    if (error) return setAddressMessage(error.message || 'Could not save this address. Please try again.')
-    setSaved((current) => [data, ...current])
-    setDelivery(next)
-    setSelectedAddressId(String(data.id))
-    setAddressModalOpen(false)
-    setAddressDraft({ recipient: '', phone: '', street: '', city: '', state: '' })
-  }
 
   const fillSaved = (id) => {
     setSelectedAddressId(id)
@@ -114,19 +91,6 @@ export default function Checkout() {
       })
       if (error) throw error
 
-      // Reusing an address must never create another saved-address row.
-      // Only new checkout details are saved, and exact existing matches are reused.
-      if (!selectedAddressId) {
-        const duplicate = saved.some((address) => sameAddress(address, shippingAddress))
-        if (!duplicate) {
-          const { error: addressError } = await supabase.from('addresses').insert({
-            ...shippingAddress,
-            user_id: user.id,
-          })
-          if (addressError) console.error('Order placed, but address was not saved:', addressError)
-        }
-      }
-
       setOrder(data)
       clearCart()
     } catch (error) {
@@ -162,15 +126,14 @@ export default function Checkout() {
       <section className="grid content-start gap-3 rounded-soft bg-blush p-6">
         <h1 className="text-4xl">Delivery details</h1>
         <p className="text-sm text-mauve-ink">{user.email}</p>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          {!!saved.length && <label className="grid min-w-0 flex-1 gap-1">Use a saved address
+        {addressesLoading ? <p className="text-sm text-mauve-ink">Loading your saved addresses…</p> : saved.length > 0 ? (
+          <label className="grid gap-1">Use a saved address
             <select value={selectedAddressId} onChange={(e) => fillSaved(e.target.value)} className="field">
-              <option value="">No, enter a new address</option>
+              <option value="">Use a new address</option>
               {saved.map((address) => <option key={address.id} value={address.id}>{address.recipient}, {address.street}, {address.city}</option>)}
             </select>
-          </label>}
-          <button type="button" onClick={() => { setAddressMessage(''); setAddressModalOpen(true) }} className="btn">+ Add saved address</button>
-        </div>
+          </label>
+        ) : <p className="text-sm text-mauve-ink">No saved addresses found. Enter a new delivery address below.</p>}
         {[
           ['recipient', 'Full name'],
           ['phone', 'Phone'],
@@ -209,28 +172,7 @@ export default function Checkout() {
           {submitting ? 'Placing order…' : 'Place order'}
         </button>
       </section>
-      {addressModalOpen && <div className="fixed inset-0 z-50 grid place-items-center bg-espresso/50 p-4" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setAddressModalOpen(false) }}>
-        <section role="dialog" aria-modal="true" aria-labelledby="saved-address-title" className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-soft bg-ivory p-6 shadow-xl">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 id="saved-address-title" className="text-2xl">Add a saved address</h2>
-            <button type="button" aria-label="Close" onClick={() => setAddressModalOpen(false)} className="min-h-11 px-3 text-xl">×</button>
-          </div>
-          <p className="mb-4 text-sm text-mauve-ink">Save your delivery details to reuse them at checkout.</p>
-          <div className="grid gap-3">
-            {[['recipient', 'Full name'], ['phone', 'Phone'], ['street', 'Street address'], ['city', 'City']].map(([name, label]) => <label key={name} className="grid gap-1">{label}
-              <input value={addressDraft[name]} onChange={(e) => setAddressDraft((current) => ({ ...current, [name]: e.target.value }))} required maxLength={name === 'street' ? 300 : 120} className="field" />
-            </label>)}
-            <label className="grid gap-1">State
-              <select value={addressDraft.state} onChange={(e) => setAddressDraft((current) => ({ ...current, state: e.target.value }))} required className="field">
-                <option value="">Choose</option>
-                {states.map((state) => <option key={state}>{state}</option>)}
-              </select>
-            </label>
-            {addressMessage && <p role="alert" className="text-sm text-red-800">{addressMessage}</p>}
-            <button type="button" onClick={saveAddress} className="btn mt-2 w-full" disabled={savingAddress}>{savingAddress ? 'Saving address…' : 'Save address'}</button>
-          </div>
-        </section>
-      </div>}
+
     </form>
   )
 }
