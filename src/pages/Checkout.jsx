@@ -56,6 +56,7 @@ export default function Checkout() {
 
   const fillSaved = (id) => {
     setSelectedAddressId(id)
+    if (id) setSaveNewAddress(false)
     const address = saved.find((item) => String(item.id) === id)
     setDelivery(address
       ? Object.fromEntries(addressFields.map((key) => [key, address[key] ?? '']))
@@ -92,7 +93,7 @@ export default function Checkout() {
       })
       if (error) throw error
 
-      if (saveNewAddress) {
+      if (saveNewAddress && !selectedAddressId) {
         // Always compare against the latest database records, not only the
         // addresses loaded when checkout first opened.
         const { data: currentAddresses, error: lookupError } = await supabase
