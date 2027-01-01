@@ -4,9 +4,10 @@ import { Gift, Heart, Ruler, Share2, Sparkles } from 'lucide-react'
 import Gallery from '../components/Gallery'
 import BuyBox from '../components/BuyBox'
 import ProductCard from '../components/ProductCard'
+import ProductPageSkeleton from '../components/ProductPageSkeleton'
 import { FadeUp, RevealText } from '../components/motion'
 import { details } from '../data/details'
-import { getProduct, getProducts } from '../services/catalog'
+import { getProduct, getProducts, loadCatalog, useCatalog } from '../services/catalog'
 import { useShop } from '../features/cart/store'
 
 const KEY = 'recently-viewed'
@@ -66,7 +67,10 @@ function Details({ product }) {
 
 export default function Product() {
   const { slug } = useParams()
+  const { status, error } = useCatalog()
   const product = getProduct(slug)
+  if (status === 'loading') return <ProductPageSkeleton />
+  if (status === 'error') return <div className="wrap mt-10 rounded-2xl bg-blush p-8 text-center"><p role="alert">We couldn’t load this product: {error}</p><button onClick={() => loadCatalog({ force: true })} className="btn mt-4">Try again</button></div>
   return product ? <Details key={slug} product={product} />
     : <p className="wrap mt-10">We couldn’t find that piece. <Link to="/shop" className="underline">Back to the shop</Link></p>
 }
