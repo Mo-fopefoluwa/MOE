@@ -1,44 +1,27 @@
+import { useState } from 'react'
 import { supabase } from '../../services/supabase'
 
-const next = {
-  pending_payment: ['paid', 'cancelled'],
-  paid: ['processing', 'cancelled'],
-  processing: ['shipped', 'cancelled'],
-  shipped: ['delivered'],
-}
+const labels = { pending_payment: 'Awaiting payment', paid: 'Payment received', processing: 'Processing', shipped: 'Sent out for delivery', delivered: 'Delivered', cancelled: 'Cancelled' }
+const next = { pending_payment: ['paid', 'cancelled'], paid: ['processing', 'shipped', 'delivered', 'cancelled'], processing: ['shipped', 'delivered', 'cancelled'], shipped: ['delivered'] }
 
 export default function OrderActions({ row, notify, onDone }) {
-  const submit = async (e) => {
-    e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    const { error } = await supabase.rpc('admin_update_order', {
-      p_id: row.id,
-      p_status: f.get('status'),
-      p_tracking: f.get('tracking'),
-    })
-    error ? notify(`Error: ${error.message}`) : onDone('Order updated')
+  const [tracking, setTracking] = useState(row.tracking_number ?? '')
+  const [busy, setBusy] = useState(false)
+  const update = async (status) => {
+    if (status === 'paid' && !window.confirm('Has the money actually arrived?')) return
+    if (status === 'cancelled' && !window.confirm('Cancel this order?')) return
+    setBusy(true)
+    const { error } = await supabase.rpc('admin_update_order', { p_id: row.id, p_status: status, p_tracking: tracking })
+    setBusy(false)
+    error ? notify(`Error: ${error.message}`) : onDone(status === row.status ? 'Tracking number saved' : `Order marked: ${labels[status]}`)
   }
-
   return (
-    <form onSubmit={submit} className="mt-4 grid gap-3">
-      {row.status === 'pending_payment' && (
-        <p className="rounded-xl bg-blush p-3 text-sm">
-          This order is awaiting manual payment. Only mark it as paid after the transfer has actually been received.
-        </p>
-      )}
-      <label className="grid gap-1">
-        Status
-        <select name="status" defaultValue={row.status} className="field">
-          {[row.status, ...(next[row.status] ?? [])].map((status) => (
-            <option key={status} value={status}>{status.replace('_', ' ')}</option>
-          ))}
-        </select>
-      </label>
-      <label className="grid gap-1">
-        Tracking number
-        <input name="tracking" defaultValue={row.tracking_number ?? ''} className="field" />
-      </label>
-      <button className="btn">Update order</button>
-    </form>
+    <div className="mt-4 grid gap-3">
+      <p>Current status: <strong>{labels[row.status] ?? row.status}</strong></p>
+      <label className="grid gap-1">Tracking number (optional)<input value={tracking} onChange={(e) => setTracking(e.target.value)} maxLength={100} className="field" /></label>
+      <button type="button" disabled={busy} onClick={() => update(row.status)} className="min-h-11 underline">Save tracking number only</button>
+      {(next[row.status] ?? []).map((s) => <button key={s} type="button" disabled={busy} onClick={() => update(s)}
+        className={s === 'cancelled' ? 'min-h-11 text-red-800 underline' : 'btn'}>{s === 'cancelled' ? 'Cancel order' : `Mark as: ${labels[s]}`}</button>)}
+    </div>
   )
 }

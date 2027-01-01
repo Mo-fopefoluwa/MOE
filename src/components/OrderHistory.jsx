@@ -1,3 +1,4 @@
+import { CardsSkeleton } from './Skeleton'
 import { useEffect, useState } from 'react'
 import { supabase } from '../services/supabase'
 import { money } from '../utils/money'
@@ -27,6 +28,8 @@ const dateLabel = (value) => new Intl.DateTimeFormat('en-NG', {
 export default function OrderHistory({ userId }) {
   const [orders, setOrders] = useState(null)
   const [error, setError] = useState('')
+  const [view, setView] = useState('All')
+  const inView = (o) => view === 'All' || view === (['delivered'].includes(o.status) ? 'Delivered' : ['cancelled', 'refunded'].includes(o.status) ? 'Cancelled' : 'Active')
 
   useEffect(() => {
     let active = true
@@ -52,7 +55,7 @@ export default function OrderHistory({ userId }) {
         {orders?.length > 0 && <p className="text-sm text-mauve-ink">{orders.length} {orders.length === 1 ? 'order' : 'orders'}</p>}
       </div>
 
-      {orders === null && !error && <p className="rounded-2xl border border-rose bg-blush/60 p-5 text-sm">Loading your orders…</p>}
+      {orders === null && !error && <CardsSkeleton count={2} height="h-48" />}
       {error && <p role="alert" className="rounded-2xl border border-rose bg-blush p-5 text-sm">{error}</p>}
       {orders?.length === 0 && (
         <div className="rounded-2xl border border-rose bg-blush/60 p-6">
@@ -61,8 +64,10 @@ export default function OrderHistory({ userId }) {
         </div>
       )}
 
+      <div className="mb-4 flex flex-wrap gap-2">{['All', 'Active', 'Delivered', 'Cancelled'].map((v) => <button key={v} onClick={() => setView(v)} aria-pressed={v === view} className={`min-h-11 rounded-full border border-mauve px-4 text-sm ${v === view ? 'bg-mauve text-white' : ''}`}>{v}</button>)}</div>
+      {!!orders?.length && !orders.some(inView) && <p>No orders in this group.</p>}
       <div className="grid gap-4">
-        {orders?.map((order) => {
+        {orders?.filter(inView).map((order) => {
           const cancelled = ['cancelled', 'refunded'].includes(order.status)
           const activeStep = steps.findIndex((step) => step.key === order.status)
           const current = steps[Math.max(0, activeStep)]
@@ -97,8 +102,8 @@ export default function OrderHistory({ userId }) {
                 </ol>
               )}
 
-              <div className="mt-5 border-t border-rose/70 pt-4">
-                <p className="text-xs uppercase tracking-wider text-mauve-ink">Items</p>
+              <details className="mt-5 border-t border-rose/70 pt-4">
+                <summary className="cursor-pointer text-sm font-medium">Items and total · {money(order.total_kobo)}</summary>
                 <div className="mt-2 grid gap-2">
                   {(order.order_items ?? []).map((item, index) => (
                     <p key={index} className="flex flex-wrap justify-between gap-x-4 text-sm">
@@ -115,7 +120,7 @@ export default function OrderHistory({ userId }) {
                   <span className="text-sm text-mauve-ink">Order total</span>
                   <strong>{money(order.total_kobo)}</strong>
                 </p>
-              </div>
+              </details>
             </article>
           )
         })}

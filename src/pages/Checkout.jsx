@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { PageSkeleton } from '../components/Skeleton'
+import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { useAuth } from '../features/auth/AuthProvider'
 import { supabase } from '../services/supabase'
@@ -14,8 +15,14 @@ export default function Checkout() {
   const [message, setMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [order, setOrder] = useState(null)
+  const [saved, setSaved] = useState([])
+  useEffect(() => { if (user) supabase.from('addresses').select('*').eq('user_id', user.id).then(({ data }) => setSaved(data ?? [])) }, [user?.id])
+  const fillSaved = (e) => {
+    const a = saved.find((x) => x.id === e.target.value)
+    for (const key of ['recipient', 'phone', 'street', 'city', 'state']) e.target.form.elements[key].value = a?.[key] ?? ''
+  }
 
-  if (loading) return <p className="wrap mt-10">Loading…</p>
+  if (loading) return <PageSkeleton />
   if (!user) return <Navigate to="/login?next=/checkout" replace />
 
   const lines = Object.entries(items)
@@ -52,6 +59,8 @@ export default function Checkout() {
         },
       })
       if (error) throw error
+      const same = saved.some((a) => ['recipient', 'phone', 'street', 'city', 'state'].every((k) => a[k] === form[k].trim()))
+      if (!same) await supabase.from('addresses').insert({ recipient: form.recipient, phone: form.phone, street: form.street, city: form.city, state: form.state })
       setOrder(data)
       clearCart()
     } catch (error) {
@@ -63,16 +72,17 @@ export default function Checkout() {
 
   if (order) {
     return (
-      <div className="wrap mt-16 max-w-2xl rounded-soft bg-blush p-8 text-center">
-        <p className="font-accent text-mauve-ink">MOÉ</p>
-        <h1 className="mt-3 text-4xl">Your order is in!</h1>
+      <div className="wrap mt-16 max-w-2xl rounded-soft flex flex-col justify-center items-center bg-blush p-8 text-center">
+        {/* <p className="font-accent text-mauve-ink">MOÉ</p> */}
+        <img className="w-14 h-14" src="./MOE-logo-transparentbg.png" alt="" />
+        <h1 className="mt-3 text-4xl text-center w-full">Your order is in!</h1>
         <p className="mt-4">We’ve received your order and it’s now in your account.</p>
         <p className="mt-2">You can follow its progress anytime from your account. We’ll contact you to confirm delivery and arrange payment.</p>
         <p className="mt-5 text-xl">Order subtotal: <strong>{money(order.total_kobo)}</strong></p>
         <p className="mt-2 text-sm text-mauve-ink">Shipping fee will be confirmed with you before payment.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link to="/account" className="btn">View my orders</Link>
-          <Link to="/shop" className="inline-flex min-h-11 items-center px-4 underline">Continue shopping</Link>
+          <Link to="/shop" className="inline-flex min-h-11 items-center px-4 underline text-mauve-ink">Continue shopping</Link>
         </div>
       </div>
     )
@@ -87,6 +97,7 @@ export default function Checkout() {
       <section className="grid content-start gap-3 rounded-soft bg-blush p-6">
         <h1 className="text-4xl">Delivery details</h1>
         <p className="text-sm text-mauve-ink">{user.email}</p>
+        {!!saved.length && <label className="grid gap-1">Use a saved address<select onChange={fillSaved} className="field"><option value="">Enter a new one</option>{saved.map((a) => <option key={a.id} value={a.id}>{a.recipient}, {a.street}, {a.city}</option>)}</select></label>}
         {[
           ['recipient', 'Full name'],
           ['phone', 'Phone'],

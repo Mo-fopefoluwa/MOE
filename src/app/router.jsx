@@ -7,6 +7,7 @@ import { Bag, Wishlist } from '../pages/Saved'
 import AuthPage from '../pages/Auth'
 import Account from '../pages/Account'
 import Checkout from '../pages/Checkout'
+import Sizing from '../pages/Sizing'
 import Info from '../pages/Info'
 import { pages } from '../data/pages'
 
@@ -14,6 +15,7 @@ export const router = createBrowserRouter([{ element: <StoreLayout />, children:
   { path: '/', element: <Home /> },
   { path: '/shop', element: <Shop /> },
   { path: '/product/:slug', element: <Product /> },
+  { path: '/sizing', element: <Sizing /> },
   { path: '/account', element: <Account /> },
   ...[['login', 'login'], ['register', 'register'], ['forgot-password', 'forgot'], ['reset-password', 'reset']]
     .map(([path, mode]) => ({ path: `/${path}`, element: <AuthPage key={mode} mode={mode} /> })),

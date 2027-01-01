@@ -38,3 +38,16 @@ dialog::backdrop { background: rgb(165 46 82 / .35); backdrop-filter: blur(4px);
 .grid-products article button[aria-pressed="true"]::before { filter: drop-shadow(0 3px 4px rgb(165 46 82 / .45)) saturate(1.4); opacity: 1; }
 /* Solid product cards, so bubbles stay behind them */
 .grid-products article { background-color: #ffd3dd; }
+/* Single product page */
+main .wrap:has(> nav[aria-label="Breadcrumb"]) > nav { width: fit-content; background: #fff; border-radius: 99px; padding: .5rem 1.25rem; }
+main .wrap:has(> nav[aria-label="Breadcrumb"]) > .grid > div:nth-child(2) { background: rgb(255 255 255 / .85); border: 2px solid var(--color-rose); border-radius: 2rem; padding: clamp(1.25rem, 3vw, 2rem); box-shadow: 0 16px 40px rgb(217 86 122 / .16); }
+main .wrap:has(> nav[aria-label="Breadcrumb"]) li { border-radius: 999px 999px 1.25rem 1.25rem; padding-top: 1.25rem; }
+main .wrap:has(> nav[aria-label="Breadcrumb"]) details { border: 2px solid var(--color-rose); border-radius: 1.5rem; padding: 1rem 1.25rem; margin-top: .75rem; }
+main .wrap:has(> nav[aria-label="Breadcrumb"]) details[open] { background: var(--color-blush); }
+
+/* Blinking loading placeholders */
+.skeleton { background: var(--color-rose); border-radius: 99px; animation: blink 1.2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+/* No play or pause controls on decorative videos */
+video[loop] { pointer-events: none; }
+video[loop]::-webkit-media-controls, video[loop]::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }

@@ -1,3 +1,4 @@
+import { CardsSkeleton } from '../../components/Skeleton'
 import { useEffect, useState } from 'react'
 import { list } from '../../services/admin'
 import { downloadCsv } from '../../utils/csv'
@@ -12,7 +13,7 @@ export default function Reports() {
     Promise.all([list('orders', '*, order_items(name, label, quantity, unit_price_kobo)', 'created_at'), list('product_variants', '*, products(name)', 'stock')])
       .then(setData).catch((e) => toast(`Error: ${e.message}`))
   }, [])
-  if (!data) return <p>Loading…</p>
+  if (!data) return <CardsSkeleton height="h-64" />
   const [orders, variants] = data
   const paid = orders.filter((o) => ['paid', 'processing', 'shipped', 'delivered'].includes(o.status) && (!from || o.created_at.slice(0, 10) >= from) && (!to || o.created_at.slice(0, 10) <= to))
   const group = (entries) => Object.entries(entries.reduce((a, [k, n, v]) => { a[k] ??= [0, 0]; a[k][0] += n; a[k][1] += v; return a }, {})).sort((a, b) => b[1][1] - a[1][1]).map(([k, [n, v]]) => [k, n, money(v)])

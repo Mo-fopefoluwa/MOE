@@ -1,3 +1,4 @@
+import { TableSkeleton } from '../../components/Skeleton'
 import { useEffect, useState } from 'react'
 import { list, save } from '../../services/admin'
 import { toast } from '../../components/Toast'
@@ -7,7 +8,7 @@ const fields = [['storeName', 'Store name'], ['tagline', 'Homepage headline'], [
 export default function Settings() {
   const [brand, setBrand] = useState(null)
   useEffect(() => { list('store_settings').then(([row]) => setBrand(row?.brand ?? {})).catch((e) => toast(`Error: ${e.message}`)) }, [])
-  if (!brand) return <p>Loading…</p>
+  if (!brand) return <TableSkeleton />
   const submit = async (e) => {
     e.preventDefault()
     const values = Object.fromEntries(new FormData(e.currentTarget))

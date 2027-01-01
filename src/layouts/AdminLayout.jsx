@@ -1,3 +1,4 @@
+import { PageSkeleton } from '../components/Skeleton'
 import { useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Menu } from 'lucide-react'
@@ -13,10 +14,10 @@ export default function AdminLayout() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  if (admin === null) return <p className="p-10">Checking access…</p>
+  if (admin === null) return <PageSkeleton />
   if (!user) return <Navigate to="/login?next=/admin" replace />
   if (!admin) return <p className="p-10">{error || `${user.email} is not an admin.`} <Link to="/" className="underline">Back to the shop</Link></p>
-  const links = [['', 'Overview'], ...Object.entries(sections).map(([path, s]) => [path, s.title]), ['reports', 'Reports'], ['settings', 'Store settings']]
+  const links = [['', 'Overview'], ...Object.entries(sections).map(([path, s]) => [path, s.title]), ['reports', 'Reports'], ['settings', 'Store settings'], ['admins', 'Admins']]
   return (
     <MotionConfig reducedMotion="user">
       <div className="admin min-h-dvh md:grid md:grid-cols-[15rem_1fr]">

@@ -1,3 +1,4 @@
+import { CardsSkeleton } from '../../components/Skeleton'
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { list } from '../../services/admin'
@@ -30,7 +31,7 @@ export default function Overview() {
       .then(setData).catch((e) => setError(e.message))
   }, [])
   if (error) return <p role="alert">{error}</p>
-  if (!data) return <div className="h-60 animate-pulse rounded-2xl bg-blush" />
+  if (!data) return <CardsSkeleton count={6} />
   const [orders, variants, customers, products] = data
   const paid = orders.filter((o) => ['paid', 'processing', 'shipped', 'delivered'].includes(o.status))
   const revenue = paid.reduce((a, o) => a + o.total_kobo, 0)

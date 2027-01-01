@@ -1,3 +1,4 @@
+import { TableSkeleton } from '../Skeleton'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { toast } from '../Toast'
@@ -90,7 +91,7 @@ export default function Resource({ config }) {
       <button onClick={exportCsv} className="min-h-11 underline">Export CSV</button>
       {config.create && <button className="btn" onClick={() => setOpen({})}>Add new</button>}</div>
     <div className="h-4" />
-    {!rows ? <div className="h-40 animate-pulse rounded-2xl bg-blush" /> : !shown.length ? <p className="rounded-2xl bg-blush p-10 text-center">Nothing here yet.</p>
+    {!rows ? <TableSkeleton /> : !shown.length ? <p className="rounded-2xl bg-blush p-10 text-center">Nothing here yet.</p>
       : <div className="max-h-[65vh] overflow-auto rounded-2xl border border-rose bg-ivory shadow-sm"><table className="w-full text-left text-sm">
         <thead className="sticky top-0 z-10 bg-blush"><tr>{config.columns.map(([h]) => <th key={h} className="p-3">{h}</th>)}<th /></tr></thead>
         <tbody>{shown.map((r, i) => <motion.tr key={r.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * 0.03 }} className="border-t border-rose hover:bg-blush/60">

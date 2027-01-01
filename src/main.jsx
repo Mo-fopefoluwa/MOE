@@ -10,10 +10,15 @@ import { loadSettings } from './services/settings'
 import './styles/index.css'
 import './styles/cute.css'
 import './utils/closeOnOutside'
+import './utils/keepVideosPlaying'
+import { PageSkeleton } from './components/Skeleton'
+
+const root = createRoot(document.getElementById('root'))
+root.render(<PageSkeleton />)
 
 loadSettings().catch((error) => console.error('Unable to load store settings:', error)).finally(() => {
   loadCatalog()
-  createRoot(document.getElementById('root')).render(
+  root.render(
     <StrictMode>
       <AuthProvider>
         <RouterProvider router={router} />

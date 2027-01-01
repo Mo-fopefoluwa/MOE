@@ -47,7 +47,7 @@ function Details({ product }) {
         <Gallery product={product} variant={selectedVariant} />
         <div>
           <p className="flex gap-2 text-sm">{[product.category, product.isNew && 'New in'].filter(Boolean).map((t) => <span key={t} className="rounded-full bg-blush px-3 py-1">{t}</span>)}</p>
-          <RevealText as="h1" text={product.name} accent={1} className="mt-3 text-5xl md:text-6xl" />
+          <h1 className="mt-3 text-4xl md:text-5xl">{product.name}</h1>
           <p className="mt-4">{product.description}</p>
           <BuyBox product={product} variant={selectedVariant} onVariantChange={setSelectedVariant} />
           <div className="mt-4 flex gap-6 text-sm">

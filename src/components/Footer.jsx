@@ -23,9 +23,9 @@ export default function Footer() {
           <input name="email" type="email" required placeholder="Your email" aria-label="Email" className="field rounded-full" /><button className="btn bg-mauve">Sign up</button></form>
         {column('Shop', [['/shop', 'All pieces'], ['/shop?category=Necklaces', 'Necklaces'], ['/shop?category=Rings', 'Rings']])}
         {column('Customer care', info.slice(1, 5))}
-        {column('About', [info[0], ...info.slice(5)])}
+        {column('About', [info[0], ['/sizing', 'Sizing help'], ...info.slice(5)])}
       </div>
-      <p aria-hidden="true" className="mt-6 whitespace-nowrap"><Gloss className="text-[24vw]">{siteConfig.storeName}</Gloss></p>
+      <p aria-hidden="true" className="mt-6 whitespace-nowrap"><Gloss className="text-[clamp(3rem,12vw,9rem)]">{siteConfig.storeName}</Gloss></p>
       <p className="pb-6 text-xs">© {new Date().getFullYear()} {siteConfig.storeName}</p>
     </footer>
   )
