@@ -27,14 +27,14 @@ export default function Checkout() {
     if (!supabase) return setMessage('Checkout is unavailable right now. Please try again later.')
 
     const form = Object.fromEntries(new FormData(e.currentTarget))
-    const digits = String(form.phone ?? '').replace(/\D/g, '')
+    const digits = String(form.phone ?? '').replace(/\\D/g, '')
     form.phone = digits.startsWith('234')
       ? `+${digits}`
       : digits.startsWith('0')
         ? `+234${digits.slice(1)}`
         : `+234${digits}`
 
-    if (!/^\+234[789]\d{9}$/.test(form.phone)) {
+    if (!/^\\+234[789]\\d{9}$/.test(form.phone)) {
       return setMessage('Enter a Nigerian mobile number, like 0803 123 4567.')
     }
 
@@ -66,11 +66,14 @@ export default function Checkout() {
       <div className="wrap mt-16 max-w-2xl rounded-soft bg-blush p-8 text-center">
         <p className="font-accent text-mauve-ink">MOÉ</p>
         <h1 className="mt-3 text-4xl">Your order is in!</h1>
-        <p className="mt-4">Order <strong>#{order.order_number}</strong> has been received.</p>
-        <p className="mt-2">Payment has not been collected yet. We’ll contact you to confirm delivery and arrange payment.</p>
+        <p className="mt-4">We’ve received your order and it’s now in your account.</p>
+        <p className="mt-2">You can follow its progress anytime from your account. We’ll contact you to confirm delivery and arrange payment.</p>
         <p className="mt-5 text-xl">Order subtotal: <strong>{money(order.total_kobo)}</strong></p>
         <p className="mt-2 text-sm text-mauve-ink">Shipping fee will be confirmed with you before payment.</p>
-        <Link to="/shop" className="btn mt-6 inline-flex">Continue shopping</Link>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link to="/account" className="btn">View my orders</Link>
+          <Link to="/shop" className="inline-flex min-h-11 items-center px-4 underline">Continue shopping</Link>
+        </div>
       </div>
     )
   }
