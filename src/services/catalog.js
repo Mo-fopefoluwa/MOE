@@ -42,7 +42,7 @@ export async function loadCatalog() {
     const images = (p.product_images ?? []).filter((image) => !image.variant_id).sort((a, b) => a.position - b.position).map(imageUrl)
     return {
       slug: p.slug, name: p.name, description: p.description ?? '', createdAt: p.created_at,
-      category: p.categories?.name ?? 'Accessories', image: images[0] ?? p.product_images?.[0] ? imageUrl(p.product_images[0]) : '', images,
+      category: p.categories?.name ?? 'Accessories', image: images[0] ?? (p.product_images?.[0] ? imageUrl(p.product_images[0]) : ''), images,
       variants: [...p.product_variants].sort((a, b) => String(a.sku ?? '').localeCompare(String(b.sku ?? ''), undefined, { numeric: true })).map((variant) => ({
         id: variant.id, label: variant.label, stock: variant.stock, price: variant.sale_price_kobo ?? variant.price_kobo,
         images: (p.product_images ?? []).filter((image) => image.variant_id === variant.id).sort((a, b) => a.position - b.position).map(imageUrl),
