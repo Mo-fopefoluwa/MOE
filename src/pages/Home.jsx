@@ -15,7 +15,7 @@ const categories = [['Earrings', 'pearl-drops'], ['Necklaces', 'layer-chain'], [
 export default function Home() {
   const all = getProducts()
   return (<>
-    <Hero />
+    <Hero  />
     <Marquee items={['New arrivals', 'Stack them your way', 'Made to be noticed', 'Soft gold moments']} />
     <Showcase tabs={[['New arrivals', all.filter((p) => p.isNew)], ['Best sellers', all.filter((p) => p.best)], ['All pieces', all]]} />
     <section className="wrap mt-24 text-center">

@@ -1,5 +1,5 @@
 // Floating bubbles, hearts and sparkles. Change COUNT or SHAPES to taste.
-const COUNT = 22
+const COUNT = 8
 const SHAPES = ['bubble', '♡', 'bubble', '✦', 'bubble']
 
 export default function Ambient({ className = 'fixed' }) {

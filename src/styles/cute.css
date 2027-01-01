@@ -24,3 +24,17 @@ dialog::backdrop { background: rgb(165 46 82 / .35); backdrop-filter: blur(4px);
 .admin main .rounded-3xl { position: relative; overflow: hidden; background: linear-gradient(120deg, #fff, var(--color-rose)); color: var(--color-espresso); }
 .admin main .rounded-3xl::after { content: ""; position: absolute; right: 1.5rem; top: 1.5rem; width: 6rem; height: 6rem; background: var(--heart); animation: float 6s ease-in-out infinite; }
 .admin thead { background: var(--color-rose); }
+
+/* Chrome hearts around the shop */
+.heart { background: var(--heart); filter: drop-shadow(0 6px 8px rgb(165 46 82 / .3)); }
+.heart-pop { position: fixed; z-index: 60; width: 18px; height: 18px; margin: -9px; pointer-events: none; background: var(--heart); animation: heart-pop .8s ease-out forwards; }
+@keyframes heart-pop { from { transform: scale(.3); } to { transform: translate(var(--x), var(--y)) scale(1.1) rotate(25deg); opacity: 0; } }
+/* Sliding ribbon: hearts between the phrases */
+.marquee li span { display: inline-block; width: 1.4rem; height: 1.4rem; font-size: 0; vertical-align: middle; background: var(--heart); }
+/* Wishlist button: the chrome heart, silver until saved */
+.grid-products article button[aria-pressed] svg { display: none; }
+.grid-products article button[aria-pressed]::before { content: ""; width: 1.6rem; height: 1.6rem; background: var(--heart); filter: grayscale(1); opacity: .55; transition: filter .3s, opacity .3s, scale .3s; }
+.grid-products article button[aria-pressed]:hover::before { scale: 1.2; opacity: .85; }
+.grid-products article button[aria-pressed="true"]::before { filter: drop-shadow(0 3px 4px rgb(165 46 82 / .45)) saturate(1.4); opacity: 1; }
+/* Solid product cards, so bubbles stay behind them */
+.grid-products article { background-color: #ffd3dd; }

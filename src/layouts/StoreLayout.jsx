@@ -10,6 +10,7 @@ import Logo from '../components/Logo'
 import CartDrawer from '../components/CartDrawer'
 import Footer from '../components/Footer'
 import { siteConfig } from '../config/siteConfig'
+import HeartDecor from '../components/HeartDecor'
 
 export default function StoreLayout() {
   const { pathname } = useLocation()
@@ -21,7 +22,10 @@ export default function StoreLayout() {
       <SiteHeader />
       <motion.main key={pathname} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.4 }} className="min-h-[60vh]"><Outlet /></motion.main>
       <Footer />
-      <CartDrawer /><Ambient /><BackToTop /><NewsletterPopup /><ScrollRestoration />
+      <CartDrawer />
+      <Ambient className="fixed -z-10 opacity-45" />
+      <BackToTop />
+      <HeartDecor /><NewsletterPopup /><ScrollRestoration />
     </MotionConfig>
   )
 }
