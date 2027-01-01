@@ -30,11 +30,12 @@ export default function Checkout() {
   const [selectedAddressId, setSelectedAddressId] = useState('')
   const [delivery, setDelivery] = useState({ recipient: '', phone: '', street: '', city: '', state: '' })
   const [addressesLoading, setAddressesLoading] = useState(true)
+  const [saveNewAddress, setSaveNewAddress] = useState(false)
 
   useEffect(() => {
     let active = true
     if (user && supabase) {
-      supabase.from('addresses').select('id, recipient, phone, street, city, state').eq('user_id', user.id).order('created_at', { ascending: false })
+      supabase.from('addresses').select('id, recipient, phone, street, city, state').eq('user_id', user.id)
         .then(({ data, error }) => {
           if (!active) return
           if (error) {
@@ -91,6 +92,17 @@ export default function Checkout() {
       })
       if (error) throw error
 
+      if (saveNewAddress && !selectedAddressId) {
+        const { error: addressError } = await supabase.from('addresses').insert({
+          user_id: user.id,
+          ...shippingAddress,
+        })
+        if (addressError) {
+          console.error('Order placed, but address could not be saved:', addressError)
+          setMessage('Your order was placed, but we could not save this address to your account. You can add it from your Addresses tab.')
+        }
+      }
+
       setOrder(data)
       clearCart()
     } catch (error) {
@@ -145,6 +157,10 @@ export default function Checkout() {
             <input name={name} value={delivery[name]} onChange={(e) => { setSelectedAddressId(''); setDelivery((current) => ({ ...current, [name]: e.target.value })) }} required maxLength={name === 'street' ? 300 : 120} className="field" />
           </label>
         ))}
+        {!selectedAddressId && <label className="mt-1 flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={saveNewAddress} onChange={(e) => setSaveNewAddress(e.target.checked)} />
+          Save this address to my account
+        </label>}
         <label className="grid gap-1">
           State
           <select name="state" value={delivery.state} onChange={(e) => { setSelectedAddressId(''); setDelivery((current) => ({ ...current, state: e.target.value })) }} required className="field">
