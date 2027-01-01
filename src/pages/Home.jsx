@@ -18,7 +18,7 @@ export default function Home() {
     <Hero />
     <Marquee items={['New arrivals', 'Stack them your way', 'Made to be noticed', 'Soft gold moments']} />
     <Showcase tabs={[
-      ['New arrivals', products.filter((p) => p.isNew)],
+      ['New arrivals', products.slice(0, 4)],
       ['Best sellers', products.filter((p) => p.best)],
       ['All pieces', products],
     ]} loading={status === 'loading'} error={error} />
