@@ -27,14 +27,14 @@ export default function Checkout() {
     if (!supabase) return setMessage('Checkout is unavailable right now. Please try again later.')
 
     const form = Object.fromEntries(new FormData(e.currentTarget))
-    const digits = String(form.phone ?? '').replace(/\\D/g, '')
+    const digits = String(form.phone ?? '').replace(/\D/g, '')
     form.phone = digits.startsWith('234')
       ? `+${digits}`
       : digits.startsWith('0')
         ? `+234${digits.slice(1)}`
         : `+234${digits}`
 
-    if (!/^\\+234[789]\\d{9}$/.test(form.phone)) {
+    if (!/^\+234[789]\d{9}$/.test(form.phone)) {
       return setMessage('Enter a Nigerian mobile number, like 0803 123 4567.')
     }
 
