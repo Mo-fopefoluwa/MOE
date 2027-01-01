@@ -11,15 +11,15 @@ import './styles/index.css'
 import './styles/cute.css'
 import './utils/closeOnOutside'
 
-loadCatalog()
-loadSettings().catch((error) => console.error('Unable to load store settings:', error))
-
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <AuthProvider>
-      <RouterProvider router={router} />
-      <WishlistSync />
-      <Toaster />
-    </AuthProvider>
-  </StrictMode>
-)
+loadSettings().catch((error) => console.error('Unable to load store settings:', error)).finally(() => {
+  loadCatalog()
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <AuthProvider>
+        <RouterProvider router={router} />
+        <WishlistSync />
+        <Toaster />
+      </AuthProvider>
+    </StrictMode>
+  )
+})
