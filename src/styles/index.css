@@ -2,26 +2,20 @@
 
 /* All design tokens live here */
 @theme {
-  --color-ivory: #FFF9F6;
-  --color-blush: #F8EDF0;
-  --color-rose: #E8C9D1;
-  --color-mauve: #9B6B75;
-  --color-mauve-ink: #7F535D;
-  --color-espresso: #302329;
-  --color-gold: #C5A46D;
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-display2: "Special Elite", system-ui;
-  --font-display3: "Almendra", serif;
-  --font-display4: "Tagesschrift", system-ui;
-  --font-display5: "Kavoon", serif;
-  --font-display6:  "Margarine", sans-serif;
-  --font-display7:  "Ribeye", serif;
-  --font-body: "DM Sans", system-ui, sans-serif;
-  --font-accent: "Italiana", Georgia, serif;
+  --color-ivory: #FFF1F3;
+  --color-blush: #FFDCE3;
+  --color-rose: #FFBCCB;
+  --color-mauve: #D9567A;
+  --color-mauve-ink: #A52E52;
+  --color-espresso: #2B1218;
+  --color-gold: #EC7D9C;
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-body: "Onest", system-ui, sans-serif;
+  --font-accent: "Pacifico", cursive;
   --radius-soft: 0.25rem;
 }
 body { background: var(--color-ivory); color: var(--color-espresso); font-family: var(--font-body); }
-h1, h2, h3 { font-family: var(--font-display6); line-height: 1.1; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.1; }
 :focus-visible { outline: 2px solid var(--color-mauve); outline-offset: 2px; }
 
 @layer components {
@@ -79,3 +73,11 @@ dialog[open] { animation: slide-in .5s cubic-bezier(.22,1,.36,1); }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+/* Glossy candy lettering, chrome and marquee type */
+.gloss { font-family: var(--font-accent); line-height: 1.5; padding: 0 .15em; display: inline-block; color: transparent;
+  background: linear-gradient(180deg, #ffd9e2 15%, #fff 32%, #ff9fb6 48%, #f06c8f 68%, #ffc2d0 85%); background-size: 100% 200%; -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 2px 0 #e8668a) drop-shadow(0 10px 14px rgb(190 50 90 / .3)); animation: gloss 5s ease-in-out infinite alternate; }
+@keyframes gloss { to { background-position: 0 35%; } }
+.big-type { font-family: var(--font-display); font-weight: 800; font-size: 17vw; line-height: 1; white-space: nowrap; letter-spacing: -.04em; }
+.blob { border-radius: 42% 58% 55% 45% / 48% 44% 56% 52%; animation: morph 9s ease-in-out infinite alternate; }
+@keyframes morph { to { border-radius: 58% 42% 40% 60% / 55% 60% 40% 45%; } }

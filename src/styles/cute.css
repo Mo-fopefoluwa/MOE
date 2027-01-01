@@ -1,0 +1,26 @@
+/* Glossy headings, chrome hearts and cute panels. Imported after index.css. */
+:root { --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.3' stop-color='%238b8d98'/%3E%3Cstop offset='.5' stop-color='%23fff'/%3E%3Cstop offset='.75' stop-color='%23d9567a'/%3E%3Cstop offset='1' stop-color='%23c9cbd4'/%3E%3C/linearGradient%3E%3Cpath d='M20 35C-8 18 8-2 20 11C32-2 48 18 20 35Z' fill='url(%23g)' stroke='%23777a85'/%3E%3Cpath d='M9 14q1-5 7-5' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+main h1:not([aria-label]):not(:has(.gloss)), dialog h2 {
+  font-family: var(--font-accent); font-weight: 400; line-height: 1.6; width: fit-content; max-width: 100%; padding: 0 .2em; color: transparent;
+  background: linear-gradient(180deg, #f59ab1 20%, #fff 34%, #f27a99 50%, #c93e67 75%, #f59ab1) text; -webkit-background-clip: text;
+  filter: drop-shadow(0 2px 0 rgb(165 46 82 / .35)) drop-shadow(0 8px 10px rgb(190 50 90 / .25));
+}
+main h1:not([aria-label]):not(:has(.gloss))::after, dialog h2::after {
+  content: ""; display: inline-block; width: .8em; height: .8em; margin-left: .25em; background: var(--heart); animation: heartbeat 2.4s ease-in-out infinite;
+}
+@keyframes heartbeat { 50% { transform: scale(1.2) rotate(12deg); } }
+
+main form.grid { background: rgb(255 255 255 / .75); border: 2px solid var(--color-rose); border-radius: 2rem; padding: 1.5rem; box-shadow: 0 16px 40px rgb(217 86 122 / .16); }
+.field { border-radius: 1.5rem; border-width: 2px; background-color: #fff; }
+.field:focus { border-color: var(--color-mauve); box-shadow: 0 0 0 4px rgb(217 86 122 / .15); }
+
+dialog { border: 2px solid var(--color-rose); border-radius: 1.75rem; background-image: linear-gradient(180deg, #fff, var(--color-blush)); box-shadow: 0 30px 60px rgb(43 18 24 / .3); }
+dialog::backdrop { background: rgb(165 46 82 / .35); backdrop-filter: blur(4px); }
+
+/* Dashboard */
+.admin { background: linear-gradient(160deg, #fff, var(--color-blush)); }
+.admin main .rounded-2xl, .admin main .rounded-3xl { border: 2px solid var(--color-rose); border-radius: 2rem; box-shadow: 0 14px 34px rgb(217 86 122 / .14); }
+.admin main .rounded-3xl { position: relative; overflow: hidden; background: linear-gradient(120deg, #fff, var(--color-rose)); color: var(--color-espresso); }
+.admin main .rounded-3xl::after { content: ""; position: absolute; right: 1.5rem; top: 1.5rem; width: 6rem; height: 6rem; background: var(--heart); animation: float 6s ease-in-out infinite; }
+.admin thead { background: var(--color-rose); }

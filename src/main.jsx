@@ -8,5 +8,7 @@ import Toaster from './components/Toast'
 import WishlistSync from './features/wishlist/WishlistSync'
 import { loadSettings } from './services/settings'
 import './styles/index.css'
+import './styles/cute.css'
+import './utils/closeOnOutside'
 
 Promise.allSettled([loadCatalog(), loadSettings()]).then(() => createRoot(document.getElementById('root')).render(<StrictMode><AuthProvider><RouterProvider router={router} /><WishlistSync /><Toaster /></AuthProvider></StrictMode>))

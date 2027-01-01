@@ -1,4 +1,4 @@
-import { RevealText } from '../components/motion'
+import Gloss from '../components/Gloss'
 import { useSearchParams } from 'react-router'
 import ProductCard from '../components/ProductCard'
 import { getProducts, getCategories } from '../services/catalog'
@@ -15,7 +15,8 @@ export default function Shop() {
   const page = Math.min(Math.max(1, Number(params.get('page')) || 1), pages || 1)
   return (
     <div className="wrap mt-10">
-      <RevealText as="h1" text="Shop the collection" accent={1} className="text-6xl" />
+      <header className="py-6 text-center"><h1><Gloss className="text-7xl md:text-9xl">Catalog</Gloss></h1><p className="text-sm">{'{ compose your everyday sparkle }'}</p></header>
+      <div className="mt-4 flex flex-wrap justify-center gap-2">{['', ...getCategories()].map((c) => <button key={c} onClick={() => update('category', c)} aria-pressed={c === category} className={`min-h-11 rounded-full px-5 text-sm transition hover:-translate-y-0.5 ${c === category ? 'bg-espresso text-ivory' : 'bg-white'}`}>{c || 'All'}</button>)}</div>
       <div className="my-6 flex flex-wrap gap-3">
         <input className="field" placeholder="Search pieces" aria-label="Search" value={q} onChange={(e) => update('q', e.target.value)} />
         <select className="field" aria-label="Category" value={category} onChange={(e) => update('category', e.target.value)}>

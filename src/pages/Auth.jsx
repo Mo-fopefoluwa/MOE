@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { supabase } from '../services/supabase'
-import { RevealText } from '../components/motion'
 import { useIsAdmin } from '../features/auth/useIsAdmin'
 import { useAuth } from '../features/auth/AuthProvider'
 
@@ -36,7 +35,7 @@ export default function AuthPage({ mode }) {
   }
   return (
     <div className="wrap mt-10 max-w-md">
-      <RevealText key={title} as="h1" text={title} accent={1} className="text-5xl" />
+      <h1 className="mx-auto text-5xl">{title}</h1>
       <form onSubmit={submit} className="mt-6 grid gap-4 rounded-t-[4rem] bg-blush p-6 pt-10">
         {fields.map((f) => <label key={f} className="grid gap-1">{labels[f]}
           <input name={f} required type={f === 'full_name' ? 'text' : f} minLength={f === 'password' && mode !== 'login' ? 8 : undefined} className="field" /></label>)}
