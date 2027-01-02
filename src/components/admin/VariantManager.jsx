@@ -1,3 +1,4 @@
+import { confirm } from '../Confirm'
 import { useEffect, useState } from 'react'
 import { addPhoto, photoUrl, photosOf, remove, removeFiles, save, variantsOf } from '../../services/admin'
 import { money } from '../../utils/money'
@@ -67,13 +68,13 @@ export default function VariantManager({ row, notify }) {
     } catch (error) { notify(error.message) } finally { setBusy(false) }
   }
   const deleteVariant = async (variant) => {
-    if (!window.confirm(`Delete the ${variant.label} variant? Its linked photos will become general product photos.`)) return
+    if (!await confirm(`Delete the ${variant.label} variant? Its linked photos will become general product photos.`)) return
     setBusy(true)
     try { await remove('product_variants', variant.id); await load(); notify('Variant deleted.') }
     catch (error) { notify(error.message) } finally { setBusy(false) }
   }
   const deletePhoto = async (photo) => {
-    if (!window.confirm('Delete this variant photo?')) return
+    if (!await confirm('Delete this variant photo?')) return
     setBusy(true)
     try { await remove('product_images', photo.id); await removeFiles([photo.path]); await load(); notify('Photo deleted.') }
     catch (error) { notify(error.message) } finally { setBusy(false) }

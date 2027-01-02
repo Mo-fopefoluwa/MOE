@@ -1,3 +1,4 @@
+import { confirm } from './Confirm'
 import { CardsSkeleton } from './Skeleton'
 import { useEffect, useState } from 'react'
 import { supabase } from '../services/supabase'
@@ -19,7 +20,7 @@ export default function Addresses({ userId }) {
     setEditing(null); load(); toast('Address saved')
   }
   const drop = async (id) => {
-    if (!window.confirm('Delete this address?')) return
+    if (!await confirm('Delete this address?')) return
     const { error } = await supabase.from('addresses').delete().eq('id', id)
     if (error) return toast(`Error: ${error.message}`)
     load(); toast('Address deleted')

@@ -1,3 +1,4 @@
+import { confirm } from '../../components/Confirm'
 import { TableSkeleton } from '../../components/Skeleton'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../services/supabase'
@@ -18,13 +19,13 @@ export default function Admins() {
     e.preventDefault()
     const form = e.currentTarget
     const email = new FormData(form).get('email')
-    if (window.confirm(`Give ${email} full access to the dashboard?`) && await set(email, true)) form.reset()
+    if (await confirm(`Give ${email} full access to the dashboard?`) && await set(email, true)) form.reset()
   }
   return (<>
     <h1 className="text-5xl">Admins</h1>
     <form onSubmit={submit} className="my-6 flex max-w-xl flex-wrap gap-3"><input name="email" type="email" required placeholder="Email of a registered user" aria-label="Email" className="field flex-1" /><button className="btn">Add admin</button></form>
     <ul className="max-w-xl">{!admins && <TableSkeleton rows={3} />}{admins?.map((a) => <li key={a.user_id} className="mb-3 flex items-center justify-between gap-3 rounded-2xl bg-white p-4">
       <span className="break-all">{a.email}</span>{a.user_id === user.id ? <span className="text-sm">You</span>
-        : <button onClick={() => window.confirm(`Remove ${a.email}?`) && set(a.email, false)} className="min-h-11 text-red-800 underline">Remove</button>}</li>)}</ul>
+        : <button onClick={async () => await confirm(`Remove ${a.email}?`) && set(a.email, false)} className="min-h-11 text-red-800 underline">Remove</button>}</li>)}</ul>
   </>)
 }

@@ -8,6 +8,7 @@ import Toaster from './components/Toast'
 import WishlistSync from './features/wishlist/WishlistSync'
 import { loadSettings } from './services/settings'
 import './styles/index.css'
+import ConfirmDialog from './components/Confirm'
 import './styles/cute.css'
 import './utils/closeOnOutside'
 import './utils/keepVideosPlaying'
@@ -21,7 +22,8 @@ loadSettings().catch((error) => console.error('Unable to load store settings:', 
   root.render(
     <StrictMode>
       <AuthProvider>
-        <RouterProvider router={router} />
+        <ConfirmDialog />
+      <RouterProvider router={router} />
         <WishlistSync />
         <Toaster />
       </AuthProvider>

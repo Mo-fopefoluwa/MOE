@@ -23,7 +23,7 @@ export async function loadCatalog() {
   let data, error
   try {
     const result = await supabase.from('products')
-      .select('slug, name, description, created_at, categories(name), product_variants(id, label, sku, price_kobo, sale_price_kobo, stock), product_images(path, position, variant_id)')
+      .select('id, slug, name, description, created_at, categories(name), product_variants(id, label, sku, price_kobo, sale_price_kobo, stock), product_images(path, position, variant_id)')
       .eq('published', true).order('created_at', { ascending: false })
     data = result.data
     error = result.error
@@ -41,7 +41,7 @@ export async function loadCatalog() {
     const imageUrl = (image) => supabase.storage.from('products').getPublicUrl(image.path).data.publicUrl
     const images = (p.product_images ?? []).filter((image) => !image.variant_id).sort((a, b) => a.position - b.position).map(imageUrl)
     return {
-      slug: p.slug, name: p.name, description: p.description ?? '', createdAt: p.created_at,
+      id: p.id, slug: p.slug, name: p.name, description: p.description ?? '', createdAt: p.created_at,
       category: p.categories?.name ?? 'Accessories', image: images[0] ?? (p.product_images?.[0] ? imageUrl(p.product_images[0]) : ''), images,
       variants: [...p.product_variants].sort((a, b) => String(a.sku ?? '').localeCompare(String(b.sku ?? ''), undefined, { numeric: true })).map((variant) => ({
         id: variant.id, label: variant.label, stock: variant.stock, price: variant.sale_price_kobo ?? variant.price_kobo,

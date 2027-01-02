@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { Gift, Heart, Ruler, Share2, Sparkles } from 'lucide-react'
+import { Heart, Ruler, Share2 } from 'lucide-react'
+import Reviews from '../components/Reviews'
 import Gallery from '../components/Gallery'
 import BuyBox from '../components/BuyBox'
 import ProductCard from '../components/ProductCard'
-import { FadeUp, RevealText } from '../components/motion'
 import { details } from '../data/details'
 import { getProduct, getProducts, useCatalog } from '../services/catalog'
 import { useShop } from '../features/cart/store'
@@ -41,25 +41,26 @@ function Details({ product }) {
     ['Returns', 'Return window and hygiene rules will be confirmed before launch.'],
   ]
   return (
-    <div className="wrap mt-6">
-      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-mauve-ink"><Link to="/">Home</Link> / <Link to="/shop">Shop</Link> / <Link to={`/shop?category=${product.category}`}>{product.category}</Link></nav>
-      <div className="grid gap-10 md:grid-cols-2">
-        <Gallery product={product} variant={selectedVariant} />
+    <div className="pdp wrap mt-6">
+      <nav aria-label="You are here" className="mb-6 text-sm text-mauve-ink"><Link to="/">Home</Link> / <Link to="/shop">Shop</Link> / <Link to={`/shop?category=${product.category}`}>{product.category}</Link></nav>
+      <div className="grid items-start gap-8 lg:grid-cols-[1.15fr_1fr]">
+        <div className="pdp-gallery lg:sticky lg:top-24"><Gallery product={product} variant={selectedVariant} /></div>
         <div>
-          <p className="flex gap-2 text-sm">{[product.category, product.isNew && 'New in'].filter(Boolean).map((t) => <span key={t} className="rounded-full bg-blush px-3 py-1">{t}</span>)}</p>
-          <h1 className="mt-3 text-4xl md:text-5xl">{product.name}</h1>
-          <p className="mt-4">{product.description}</p>
+          <span className="rounded-full border border-mauve px-4 py-1 text-xs">{product.category}</span>
+          <h1 className="mt-4 text-4xl md:text-5xl">{product.name}</h1>
           <BuyBox product={product} variant={selectedVariant} onVariantChange={setSelectedVariant} />
-          <div className="mt-4 flex gap-6 text-sm">
-            <button onClick={() => toggle(product.slug)} aria-pressed={saved} className="flex min-h-11 items-center gap-2"><Heart size={18} className={saved ? 'fill-mauve text-mauve' : ''} />{saved ? 'Saved' : 'Save'}</button>
-            <button onClick={share} className="flex min-h-11 items-center gap-2"><Share2 size={18} />{shared}</button></div>
-          <ul className="my-6 grid grid-cols-3 gap-2 text-center text-sm">{[[Sparkles, 'Easy to stack'], [Gift, 'Gift box option'], [Ruler, 'Size guidance']].map(([Icon, text]) => (
-            <li key={text} className="rounded-soft bg-blush p-3"><Icon className="mx-auto mb-1 text-mauve" size={22} />{text}</li>))}</ul>
-          {sections.map(([title, text], i) => <details key={title} open={i === 0} className="border-t border-rose py-4"><summary className="cursor-pointer font-medium">{title}</summary><p className="mt-2">{text}</p></details>)}
+          <div className="my-4 flex gap-3">
+            <button onClick={() => toggle(product.slug)} aria-pressed={saved} className="flex min-h-11 items-center gap-2 rounded-full bg-white px-5"><Heart size={18} className={saved ? 'fill-mauve text-mauve' : ''} />{saved ? 'Saved' : 'Save'}</button>
+            <button onClick={share} className="flex min-h-11 items-center gap-2 rounded-full bg-white px-5"><Share2 size={18} />{shared}</button>
+            <Link to="/sizing" className="flex min-h-11 items-center gap-2 underline"><Ruler size={18} />Size guide</Link>
+          </div>
+          <div className="rounded-3xl bg-white px-5">{sections.map(([title, text], i) => <details key={title} open={i === 0}><summary className="cursor-pointer font-medium">{title}</summary><p className="mt-2 text-sm">{text}</p></details>)}</div>
         </div>
       </div>
-      <FadeUp><Row title="You may also like" items={related} /></FadeUp>
-      {!!recent.length && <Row title="Recently viewed" items={recent} />}
+      <Reviews productId={product.id} />
+      <div className="mt-20 flex items-end justify-between gap-4"><h2 className="text-5xl uppercase md:text-7xl">Look more</h2><Link to="/shop" className="underline">View all ↗</Link></div>
+      <div className="grid-products mt-6">{related.map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}</div>
+      {!!recent.length && <><h2 className="mb-6 mt-16 text-2xl">Recently viewed</h2><div className="grid-products">{recent.map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}</div></>}
     </div>
   )
 }
